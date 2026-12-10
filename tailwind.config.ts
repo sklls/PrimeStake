@@ -5,6 +5,7 @@ const token = (name: string) => `hsl(var(--${name}) / <alpha-value>)`
 const pair = (name: string) => ({ DEFAULT: token(name), foreground: token(`${name}-foreground`) })
 
 const config: Config = {
+  darkMode: 'class',
   content: [
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
