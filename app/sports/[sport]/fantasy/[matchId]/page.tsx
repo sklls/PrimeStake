@@ -38,13 +38,12 @@ export default async function ContestPage({
   if (!match || match.sport !== sport) notFound()
 
   const header = (
-    <div className="flex items-center gap-3">
-      <Link href={`/sports/${sport}/fantasy`} className="text-slate hover:text-white text-sm transition-colors">
+    <div className="space-y-3">
+      <Link href={`/sports/${sport}/fantasy`} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
         ← Contests
       </Link>
-      <span className="text-rail">/</span>
-      <h1 className="text-xl font-bold text-white">
-        {match.team_a} <span className="text-slate font-normal">vs</span> {match.team_b}
+      <h1 className="text-2xl font-semibold tracking-tight">
+        {match.team_a} <span className="font-normal text-muted-foreground">vs</span> {match.team_b}
       </h1>
     </div>
   )
@@ -64,10 +63,9 @@ export default async function ContestPage({
     return (
       <div className="space-y-6">
         {header}
-        <div className="text-center py-20 text-slate">
-          <p className="text-4xl mb-3">🏆</p>
-          <p>No contest for this match yet.</p>
-        </div>
+        <p className="rounded-xl border border-dashed px-5 py-16 text-center text-sm text-muted-foreground">
+          No contest for this match yet.
+        </p>
       </div>
     )
   }
@@ -87,10 +85,10 @@ export default async function ContestPage({
     return (
       <div className="space-y-6">
         {header}
-        <div className="bg-table border border-rail rounded-xl p-6 text-center space-y-3">
-          <p className="text-sm text-slate">Sign in to pick your XI.</p>
-          <Link href="/login" className="inline-block px-4 py-2 rounded-lg bg-amber hover:bg-amber-deep text-white text-sm font-semibold">
-            Sign in
+        <div className="max-w-sm space-y-3 rounded-xl border bg-card p-5 shadow-card">
+          <p className="text-sm text-muted-foreground">Log in to pick your XI.</p>
+          <Link href="/login" className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+            Log in
           </Link>
         </div>
       </div>
@@ -102,7 +100,7 @@ export default async function ContestPage({
     return (
       <div className="space-y-6">
         {header}
-        <p className="text-sm text-crimson-light">{squad.error}</p>
+        <p className="text-sm text-destructive">{squad.error}</p>
       </div>
     )
   }
@@ -130,11 +128,11 @@ export default async function ContestPage({
     <div className="space-y-6">
       {header}
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate">
-        <span>Locks {format(new Date(contest.locks_at), 'dd MMM, h:mm a')}</span>
-        <span className="text-rail">•</span>
-        <span>Pool {`${formatCredits(Number(contest.prize_pool))}`}</span>
-        {match.venue && <><span className="text-rail">•</span><span>{match.venue}</span></>}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+        <span className="tabular-nums">Locks {format(new Date(contest.locks_at), 'd MMM, h:mm a')}</span>
+        <span aria-hidden="true">·</span>
+        <span className="tabular-nums">{formatCredits(Number(contest.prize_pool))} prize pool</span>
+        {match.venue && <><span aria-hidden="true">·</span><span>{match.venue}</span></>}
       </div>
 
       <TeamBuilder

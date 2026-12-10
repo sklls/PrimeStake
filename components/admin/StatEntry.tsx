@@ -40,12 +40,12 @@ function Stepper({
 }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <span className="text-xs text-slate w-16 shrink-0">{label}</span>
+      <span className="text-xs text-muted-foreground w-16 shrink-0">{label}</span>
       <div className="flex items-center gap-1">
         <button
           type="button"
           onClick={() => onChange(Math.max(0, value - 1))}
-          className="w-11 h-11 rounded bg-raised hover:bg-rail text-slate text-lg leading-none"
+          className="w-11 h-11 rounded bg-muted hover:bg-accent text-muted-foreground text-lg leading-none"
         >−</button>
         {wide ? (
           <input
@@ -58,15 +58,15 @@ function Stepper({
               const n = parseInt(e.target.value, 10)
               onChange(Number.isFinite(n) ? Math.min(max, Math.max(0, n)) : 0)
             }}
-            className="w-16 h-11 text-center bg-baize border border-rail rounded text-white text-sm"
+            className="w-16 h-11 text-center bg-muted border border-border rounded text-foreground text-sm"
           />
         ) : (
-          <span className="w-10 text-center text-sm font-semibold text-white">{value}</span>
+          <span className="w-10 text-center text-sm font-semibold text-foreground">{value}</span>
         )}
         <button
           type="button"
           onClick={() => onChange(Math.min(max, value + 1))}
-          className="w-11 h-11 rounded bg-raised hover:bg-rail text-slate text-lg leading-none"
+          className="w-11 h-11 rounded bg-muted hover:bg-accent text-muted-foreground text-lg leading-none"
         >+</button>
       </div>
     </div>
@@ -165,44 +165,44 @@ export default function StatEntry({
     setMsg(`Saved — points recalculated (${json.entries_scored} ${json.entries_scored === 1 ? 'entry' : 'entries'} rescored)`)
   }
 
-  if (loading) return <p className="text-xs text-slate">Loading squads…</p>
-  if (error && players.length === 0) return <p className="text-xs text-crimson-light">{error}</p>
+  if (loading) return <p className="text-xs text-muted-foreground">Loading squads…</p>
+  if (error && players.length === 0) return <p className="text-xs text-destructive">{error}</p>
 
   const fields = sport === 'cricket' ? CRICKET_FIELDS : FOOTBALL_FIELDS
   // Home team first — that is the order a scorer reads the teamsheet in.
   const ordered = [...teams].sort((a, b) => (a.name === homeTeam ? -1 : b.name === homeTeam ? 1 : 0))
 
   return (
-    <div className="bg-baize border border-rail rounded-lg p-4 space-y-4">
+    <div className="bg-muted border border-border rounded-lg p-4 space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-white">Enter stats</h3>
-        <button onClick={onClose} className="text-xs px-2 py-1 bg-raised text-slate rounded">✕ Close</button>
+        <h3 className="text-sm font-semibold text-foreground">Enter stats</h3>
+        <button onClick={onClose} className="text-xs px-2 py-1 bg-muted text-muted-foreground rounded">Close</button>
       </div>
 
       {ordered.map(team => (
         <div key={team.id} className="space-y-2">
-          <p className="text-xs font-semibold text-amber">{team.name}</p>
+          <p className="text-xs font-semibold text-primary">{team.name}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {players.filter(p => p.team_id === team.id).map(p => {
               const row = rows[p.id]
               if (!row) return null
               const pts = playerPoints(row, sport)
               return (
-                <div key={p.id} className="bg-table border border-rail rounded p-3 space-y-2">
+                <div key={p.id} className="bg-card border border-border rounded p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-sm text-white truncate">{p.name}</p>
-                      <p className="text-xs text-slate">{p.role}</p>
+                      <p className="text-sm text-foreground truncate">{p.name}</p>
+                      <p className="text-xs text-muted-foreground">{p.role}</p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className={`text-xs font-semibold ${pts > 0 ? 'text-gold' : pts < 0 ? 'text-crimson-light' : 'text-slate'}`}>
+                      <span className={`text-xs font-semibold ${pts > 0 ? 'text-warning' : pts < 0 ? 'text-destructive' : 'text-muted-foreground'}`}>
                         {pts} pts
                       </span>
                       <button
                         type="button"
                         onClick={() => update(p.id, { played: !row.played })}
                         className={`px-3 h-11 rounded text-xs font-medium ${
-                          row.played ? 'bg-amber/20 text-amber' : 'bg-raised text-slate'
+                          row.played ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'
                         }`}
                       >
                         {row.played ? 'Played' : 'Did not play'}
@@ -212,7 +212,7 @@ export default function StatEntry({
 
                   {/* An unplayed player scores zero regardless — hide the noise. */}
                   {row.played && (
-                    <div className="space-y-1 pt-2 border-t border-rail">
+                    <div className="space-y-1 pt-2 border-t border-border">
                       {fields.map(f => (
                         <Stepper
                           key={String(f.key)}
@@ -225,12 +225,12 @@ export default function StatEntry({
                       ))}
                       {sport === 'football' && (
                         <div className="flex items-center justify-between gap-2 pt-1">
-                          <span className="text-xs text-slate w-16 shrink-0">Clean sheet</span>
+                          <span className="text-xs text-muted-foreground w-16 shrink-0">Clean sheet</span>
                           <button
                             type="button"
                             onClick={() => update(p.id, { clean_sheet: !row.clean_sheet })}
                             className={`px-3 h-11 rounded text-xs font-medium ${
-                              row.clean_sheet ? 'bg-amber/20 text-amber' : 'bg-raised text-slate'
+                              row.clean_sheet ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'
                             }`}
                           >
                             {row.clean_sheet ? 'Yes' : 'No'}
@@ -246,25 +246,25 @@ export default function StatEntry({
         </div>
       ))}
 
-      {error && <p className="text-xs text-crimson-light">{error}</p>}
-      {msg && <p className="text-xs text-amber">{msg}</p>}
+      {error && <p className="text-xs text-destructive">{error}</p>}
+      {msg && <p className="text-xs text-primary">{msg}</p>}
 
       <div className="flex items-center gap-2">
         <button
           onClick={save}
           disabled={saving}
-          className="px-4 py-2 bg-amber hover:bg-amber-deep disabled:bg-rail disabled:text-slate text-white rounded text-sm font-semibold"
+          className="px-4 py-2 bg-primary hover:bg-primary/90 disabled:bg-accent disabled:text-muted-foreground text-white rounded text-sm font-semibold"
         >
           {saving ? 'Saving…' : 'Save stats'}
         </button>
         <button
           type="button"
           onClick={fillFromRecord}
-          className="px-4 py-2 bg-raised hover:bg-rail text-white rounded text-sm font-medium"
+          className="px-4 py-2 bg-muted hover:bg-accent text-foreground rounded text-sm font-medium"
         >
           Fill from referee&apos;s record
         </button>
-        <span className="text-xs text-slate">Safe to save as often as you like — no money moves.</span>
+        <span className="text-xs text-muted-foreground">Safe to save as often as you like — no money moves.</span>
       </div>
     </div>
   )

@@ -1,42 +1,49 @@
-import type { Config } from "tailwindcss";
+import type { Config } from 'tailwindcss'
+import animate from 'tailwindcss-animate'
+
+const token = (name: string) => `hsl(var(--${name}) / <alpha-value>)`
+const pair = (name: string) => ({ DEFAULT: token(name), foreground: token(`${name}-foreground`) })
 
 const config: Config = {
   content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    './pages/**/*.{js,ts,jsx,tsx,mdx}',
+    './components/**/*.{js,ts,jsx,tsx,mdx}',
+    './app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
+    container: { center: true, padding: '1rem', screens: { '2xl': '1200px' } },
     extend: {
       colors: {
-        // ── The Private Book palette (see DESIGN.md) ──────────────
-        // Neutral: one blue, layered base → surface → raised → hairline
-        baize:  "#0D1730", // base background, inputs, nested panels
-        table:  "#162244", // card / market surface
-        raised: "#1E2E52", // pressable raised surfaces
-        rail:   "#243568", // borders, dividers, raised hover
-        // Text on dark
-        ink:    "#FFFFFF", // primary text
-        slate: {
-          DEFAULT: "#7A91C4", // the single secondary-text tier (AA on all surfaces)
-        },
-        // Signal colors
-        amber: {
-          DEFAULT: "#F07820", // house signal: primary action, live/selected
-          deep:    "#D96A18", // hover/pressed only
-        },
-        gold:    "#FACC15", // live odds figures + early-bird bonus / pending
-        royal:   "#1B3A8A", // "upcoming" status accent
-        crimson: {
-          DEFAULT: "#C41E28", // live/destructive on light or as a dot
-          light:   "#FF6B74", // live text on dark surfaces (AA-safe)
-        },
+        border: token('border'),
+        input: token('input'),
+        ring: token('ring'),
+        background: token('background'),
+        foreground: token('foreground'),
+        primary: pair('primary'),
+        secondary: pair('secondary'),
+        destructive: pair('destructive'),
+        success: pair('success'),
+        warning: pair('warning'),
+        info: pair('info'),
+        muted: pair('muted'),
+        accent: pair('accent'),
+        popover: pair('popover'),
+        card: pair('card'),
+      },
+      borderRadius: {
+        lg: 'var(--radius)',
+        md: 'calc(var(--radius) - 2px)',
+        sm: 'calc(var(--radius) - 4px)',
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
+        sans: ['var(--font-geist-sans)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-geist-mono)', 'ui-monospace', 'monospace'],
+      },
+      boxShadow: {
+        card: '0 1px 2px 0 rgb(16 24 40 / 0.04)',
       },
     },
   },
-  plugins: [],
-};
-export default config;
+  plugins: [animate],
+}
+export default config

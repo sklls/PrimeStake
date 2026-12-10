@@ -39,45 +39,41 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-baize flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-table rounded-2xl p-8 shadow-xl border border-rail">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-amber">PrimeStake</h1>
-          <p className="text-slate mt-1 italic">Luck is for the Unprepared</p>
-        </div>
+    <div className="flex min-h-[calc(100vh-9rem)] items-center justify-center">
+      <div className="w-full max-w-sm rounded-xl border bg-card p-6 shadow-card">
 
         {sent ? (
           <div className="space-y-4">
-            <h2 className="text-xl font-semibold text-white text-center">Check your email</h2>
+            <h2 className="text-lg font-semibold tracking-tight">Check your email</h2>
             {/* Deliberately the same wording whether or not the address has an
                 account, so this page cannot be used to find out who is signed up. */}
-            <p className="text-slate text-sm text-center">
-              If <span className="text-white">{email.trim()}</span> has a PrimeStake account, a
+            <p className="text-muted-foreground text-sm">
+              If <span className="text-foreground">{email.trim()}</span> has a PrimeStake account, a
               link to set a new password is on its way.
             </p>
-            <p className="text-slate-faded text-xs text-center">
+            <p className="text-muted-foreground text-xs">
               The link lasts about an hour and can only be used once. If nothing arrives, check
               your spam folder.
             </p>
             <button
               onClick={() => { setSent(false); setError('') }}
-              className="w-full py-3 bg-raised hover:bg-rail text-white font-semibold rounded-lg transition-colors"
+              className="inline-flex h-11 w-full items-center justify-center rounded-md border border-input bg-background text-sm font-medium shadow-sm transition-colors hover:bg-muted"
             >
               Use a different email
             </button>
             <Link
               href="/login"
-              className="block text-center text-sm text-amber hover:text-amber-deep transition-colors"
+              className="block text-center text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
-              Back to sign in
+              Back to log in
             </Link>
           </div>
         ) : (
           <>
-            <h2 className="text-xl font-semibold text-white text-center mb-2">
+            <h2 className="text-lg font-semibold tracking-tight mb-2">
               Forgot your password?
             </h2>
-            <p className="text-slate text-sm text-center mb-6">
+            <p className="text-muted-foreground text-sm mb-6">
               Enter your email and we&apos;ll send you a link to set a new one.
             </p>
 
@@ -90,25 +86,25 @@ export default function ForgotPasswordPage() {
                 required
                 autoFocus
                 autoComplete="username"
-                className="w-full px-4 py-3 bg-raised border border-rail rounded-lg text-white placeholder-slate-faded focus:outline-none focus:ring-2 focus:ring-amber"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:border-ring"
               />
 
-              {error && <p className="text-crimson-light text-sm">{error}</p>}
+              {error && <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
 
               <button
                 type="submit"
                 disabled={loading || !email.trim()}
-                className="w-full py-3 bg-amber hover:bg-amber-deep disabled:opacity-50 text-white font-semibold rounded-lg transition-colors"
+                className="inline-flex h-11 w-full items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-50"
               >
-                {loading ? 'Sending...' : 'Send reset link'}
+                {loading ? 'Sending…' : 'Send reset link'}
               </button>
             </form>
 
             <Link
               href="/login"
-              className="block text-center text-sm text-amber hover:text-amber-deep transition-colors mt-4"
+              className="block text-center text-sm text-muted-foreground hover:text-foreground transition-colors mt-4"
             >
-              Back to sign in
+              Back to log in
             </Link>
           </>
         )}

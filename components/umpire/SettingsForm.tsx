@@ -59,21 +59,21 @@ export default function SettingsForm({
     <div className="space-y-4">
       {fields.map(f => (
         <div key={f.key} className="space-y-1.5">
-          <p className="text-sm text-slate">{f.label}</p>
+          <p className="text-sm text-muted-foreground">{f.label}</p>
           {f.kind === 'number' ? (
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => set(f.key, Math.max(f.min, Number(values[f.key]) - 1))}
-                className="w-14 h-14 rounded-xl bg-raised text-white text-2xl">−</button>
-              <span className="flex-1 text-center text-2xl font-bold text-white tabular-nums">{String(values[f.key])}</span>
+                className="w-14 h-14 rounded-xl bg-muted text-foreground text-2xl">−</button>
+              <span className="flex-1 text-center text-2xl font-semibold tracking-tight tabular-nums">{String(values[f.key])}</span>
               <button type="button" onClick={() => set(f.key, Math.min(f.max, Number(values[f.key]) + 1))}
-                className="w-14 h-14 rounded-xl bg-raised text-white text-2xl">+</button>
+                className="w-14 h-14 rounded-xl bg-muted text-foreground text-2xl">+</button>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2">
               {f.options.map(o => (
                 <button key={String(o.value)} type="button" onClick={() => set(f.key, o.value)}
                   className={`min-h-14 rounded-xl font-semibold px-2 ${
-                    values[f.key] === o.value ? 'bg-amber text-white' : 'bg-raised text-slate'
+                    values[f.key] === o.value ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'
                   }`}>
                   {o.label}
                 </button>
@@ -85,7 +85,7 @@ export default function SettingsForm({
       <button
         onClick={() => onSubmit(values)}
         disabled={busy}
-        className="w-full min-h-16 rounded-xl bg-amber hover:bg-amber-deep disabled:opacity-50 text-white text-lg font-bold"
+        className="w-full min-h-16 rounded-xl bg-primary hover:bg-primary/90 disabled:opacity-50 text-white text-lg font-bold"
       >
         {busy ? 'Please wait…' : submitLabel}
       </button>

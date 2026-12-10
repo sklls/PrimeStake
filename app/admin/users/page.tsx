@@ -117,35 +117,35 @@ export default function AdminUsersPage() {
     }
   }
 
-  if (loading) return <div className="text-slate py-10 text-center">Loading...</div>
+  if (loading) return <div className="text-muted-foreground py-10 text-center">Loading...</div>
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">User Wallets</h1>
-        <p className="text-slate text-sm mt-1">Issue in-game credits to a player</p>
+        <h1 className="text-2xl font-semibold tracking-tight">User Wallets</h1>
+        <p className="text-muted-foreground text-sm mt-1">Issue in-game credits to a player</p>
       </div>
 
       {msg && (
         <div className={`rounded-lg px-4 py-2 text-sm border ${
           msgType === 'success'
-            ? 'bg-green-500/10 border-green-500/30 text-green-400'
-            : 'bg-crimson/10 border-crimson/30 text-crimson-light'
+            ? 'bg-success/10 border-success/30 text-success'
+            : 'bg-destructive/10 border-destructive/30 text-destructive'
         }`}>{msg}</div>
       )}
 
       {/* New temporary password — the only time it is ever shown */}
       {tempPw && (
-        <div className="bg-table border border-amber/40 rounded-xl p-5 space-y-3">
-          <h2 className="font-semibold text-white">
-            New password for <span className="text-amber">{tempPw.name}</span>
+        <div className="bg-card border border-primary/40 rounded-xl p-5 space-y-3">
+          <h2 className="font-semibold text-foreground">
+            New password for <span className="text-primary">{tempPw.name}</span>
           </h2>
-          <p className="text-sm text-slate">
+          <p className="text-sm text-muted-foreground">
             Give this to {tempPw.email ?? 'them'} now. It is shown only once and cannot be
             retrieved again — their old password already stops working.
           </p>
           <div className="flex items-center gap-2">
-            <code className="flex-1 px-3 py-2 bg-rail rounded-lg text-amber font-mono text-base tracking-wider select-all">
+            <code className="flex-1 px-3 py-2 bg-accent rounded-lg text-primary font-mono text-base select-all">
               {tempPw.password}
             </code>
             <button
@@ -154,18 +154,18 @@ export default function AdminUsersPage() {
                 navigator.clipboard?.writeText(tempPw.password)
                 setCopied(true)
               }}
-              className="px-3 py-2 bg-raised hover:bg-rail text-white rounded-lg text-sm whitespace-nowrap"
+              className="px-3 py-2 bg-muted hover:bg-accent text-foreground rounded-lg text-sm whitespace-nowrap"
             >
               {copied ? 'Copied' : 'Copy'}
             </button>
           </div>
-          <p className="text-xs text-slate-faded">
+          <p className="text-xs text-muted-foreground/80">
             Ask them to sign in with it and then change it from the reset link on the sign-in page.
           </p>
           <button
             type="button"
             onClick={() => { setTempPw(null); setCopied(false) }}
-            className="px-4 py-2 bg-raised hover:bg-rail text-white rounded-lg text-sm"
+            className="px-4 py-2 bg-muted hover:bg-accent text-foreground rounded-lg text-sm"
           >
             Done
           </button>
@@ -174,11 +174,11 @@ export default function AdminUsersPage() {
 
       {/* Top-up form */}
       {selected && (
-        <form onSubmit={handleTopup} className="bg-table border border-green-500/30 rounded-xl p-5 space-y-3">
-          <h2 className="font-semibold text-white">
-            Top up: <span className="text-green-400">{selected.display_name}</span>
+        <form onSubmit={handleTopup} className="bg-card border border-success/30 rounded-xl p-5 space-y-3">
+          <h2 className="font-semibold text-foreground">
+            Top up: <span className="text-success">{selected.display_name}</span>
           </h2>
-          <p className="text-sm text-slate">Current balance: {formatCredits(Number(selected.wallet_balance))}</p>
+          <p className="text-sm text-muted-foreground">Current balance: {formatCredits(Number(selected.wallet_balance))}</p>
           <input
             required
             type="number"
@@ -186,19 +186,19 @@ export default function AdminUsersPage() {
             placeholder="Amount (CR)"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="w-full px-3 py-2 bg-rail rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="w-full px-3 py-2 bg-accent rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-success"
           />
           <input
             placeholder="Note (e.g. Season credit grant)"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-3 py-2 bg-rail rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="w-full px-3 py-2 bg-accent rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-success"
           />
           <div className="flex gap-2">
-            <button type="submit" className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm font-medium">
+            <button type="submit" className="px-4 py-2 bg-success hover:bg-success/90 text-white rounded-lg text-sm font-medium">
               Add {formatCredits(amount || '0')} to Wallet
             </button>
-            <button type="button" onClick={() => setSelected(null)} className="px-4 py-2 bg-raised text-white rounded-lg text-sm">
+            <button type="button" onClick={() => setSelected(null)} className="px-4 py-2 bg-muted text-foreground rounded-lg text-sm">
               Cancel
             </button>
           </div>
@@ -206,10 +206,10 @@ export default function AdminUsersPage() {
       )}
 
       {/* Users table */}
-      <div className="bg-table border border-rail rounded-xl overflow-hidden">
+      <div className="bg-card border border-border rounded-xl shadow-card overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-rail text-slate text-xs uppercase">
+            <tr className="border-b border-border text-muted-foreground text-xs">
               <th className="text-left px-4 py-3">User</th>
               <th className="text-right px-4 py-3">Balance</th>
               <th className="text-right px-4 py-3">Actions</th>
@@ -217,21 +217,21 @@ export default function AdminUsersPage() {
           </thead>
           <tbody>
             {users.map((u) => (
-              <tr key={u.id} className="border-b border-rail/50">
+              <tr key={u.id} className="border-b border-border/50">
                 <td className="px-4 py-3">
-                  <p className="font-medium text-white">{u.display_name}</p>
-                  <p className={`text-xs capitalize ${u.role === 'umpire' ? 'text-gold' : 'text-slate'}`}>
+                  <p className="font-medium text-foreground">{u.display_name}</p>
+                  <p className={`text-xs capitalize ${u.role === 'umpire' ? 'text-warning' : 'text-muted-foreground'}`}>
                     {u.role === 'umpire' ? 'referee' : u.role}
                   </p>
                 </td>
-                <td className="px-4 py-3 text-right font-semibold text-green-400">
+                <td className="px-4 py-3 text-right font-semibold text-success">
                   {formatCredits(Number(u.wallet_balance))}
                 </td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-2">
                     <button
                       onClick={() => { setSelected(u); setAmount(''); setDescription('') }}
-                      className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-xs font-medium"
+                      className="px-3 py-1 bg-info hover:bg-info/90 text-white rounded text-xs font-medium"
                     >
                       Top Up
                     </button>
@@ -240,8 +240,8 @@ export default function AdminUsersPage() {
                         onClick={() => handleRole(u)}
                         className={`px-3 py-1 rounded text-xs font-medium ${
                           u.role === 'umpire'
-                            ? 'bg-gold/20 hover:bg-gold/30 text-gold'
-                            : 'bg-raised hover:bg-rail text-slate'
+                            ? 'bg-warning/20 hover:bg-warning/30 text-warning'
+                            : 'bg-muted hover:bg-accent text-muted-foreground'
                         }`}
                       >
                         {u.role === 'umpire' ? 'Unmake referee' : 'Make referee'}
@@ -249,13 +249,13 @@ export default function AdminUsersPage() {
                     )}
                     <button
                       onClick={() => handlePasswordReset(u)}
-                      className="px-3 py-1 bg-amber/20 hover:bg-amber/40 text-amber rounded text-xs font-medium"
+                      className="px-3 py-1 bg-primary/20 hover:bg-primary/40 text-primary rounded text-xs font-medium"
                     >
                       Password
                     </button>
                     <button
                       onClick={() => handleReset(u)}
-                      className="px-3 py-1 bg-crimson/20 hover:bg-crimson/40 text-crimson-light rounded text-xs font-medium"
+                      className="px-3 py-1 bg-destructive/20 hover:bg-destructive/40 text-destructive rounded text-xs font-medium"
                     >
                       Reset
                     </button>
@@ -266,7 +266,7 @@ export default function AdminUsersPage() {
           </tbody>
         </table>
         {users.length === 0 && (
-          <p className="text-center text-slate py-10">No users registered yet.</p>
+          <p className="text-center text-muted-foreground py-10">No users registered yet.</p>
         )}
       </div>
     </div>

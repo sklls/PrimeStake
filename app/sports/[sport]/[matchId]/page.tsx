@@ -7,6 +7,11 @@ import LiveScoreboard from '@/components/live/LiveScoreboard'
 import type { Scoreboard } from '@/lib/scoring/types'
 import { SPORTS, SportType } from '@/lib/sports'
 import { formatCredits } from '@/lib/credits'
+import SportIcon from '@/components/ui/SportIcon'
+import { LiveDot } from '@/components/ui/live-dot'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,74 +46,85 @@ export default async function MatchPage({ params }: { params: { sport: string; m
     isReferee = profile?.role === 'umpire'
   }
 
+  const isLive = match.status === 'live'
+
   return (
     <div className="space-y-6">
-      <Link href={`/sports/${sport}`} className="text-sm text-slate hover:text-white transition-colors">
-        ← {SPORTS[sport].emoji} {SPORTS[sport].label}
+      <Link href={`/sports/${sport}/betting`} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+        ← <SportIcon sport={sport} className="h-4 w-4" /> {SPORTS[sport].label}
       </Link>
 
-      <div className="bg-table border border-rail rounded-xl p-6">
-        <div className="flex items-center justify-between mb-2">
-          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-            match.status === 'live'     ? 'bg-crimson text-white animate-pulse' :
-            match.status === 'upcoming' ? 'bg-royal text-white' :
-                                          'bg-rail text-slate'
-          }`}>
-            {match.status.toUpperCase()}
-          </span>
-          <span className="text-xs text-slate">
-            {format(new Date(match.match_date), 'dd MMM yyyy, h:mm a')}
-          </span>
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          {isLive ? (
+            <Badge variant="live"><LiveDot className="h-1.5 w-1.5" /> Live</Badge>
+          ) : (
+            <Badge variant={match.status === 'upcoming' ? 'info' : 'secondary'}>
+              {match.status.charAt(0).toUpperCase() + match.status.slice(1)}
+            </Badge>
+          )}
+          <span className="tabular-nums">{format(new Date(match.match_date), 'EEE d MMM yyyy, h:mm a')}</span>
+          {match.venue && <><span aria-hidden="true">·</span><span>{match.venue}</span></>}
         </div>
-
-        <div className="flex items-center justify-around mt-4">
-          <div className="text-center">
-            <p className="text-2xl font-bold text-white">{match.team_a}</p>
-          </div>
-          <div className="text-slate font-bold">VS</div>
-          <div className="text-center">
-            <p className="text-2xl font-bold text-white">{match.team_b}</p>
-          </div>
-        </div>
-
-        {match.venue && (
-          <p className="text-center text-slate text-sm mt-3">{match.venue}</p>
-        )}
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          {match.team_a} <span className="font-normal text-muted-foreground">vs</span> {match.team_b}
+        </h1>
       </div>
 
-      <LiveScoreboard
-        matchId={match.id}
-        teams={{ a: match.team_a, b: match.team_b }}
-        initial={(scoreRow?.state as Scoreboard | undefined) ?? null}
-      />
+      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+        <div className="min-w-0 space-y-6">
+          <LiveScoreboard
+            matchId={match.id}
+            teams={{ a: match.team_a, b: match.team_b }}
+            initial={(scoreRow?.state as Scoreboard | undefined) ?? null}
+          />
 
-      <div>
-        <h2 className="text-lg font-semibold text-white mb-4">Betting Markets</h2>
+          <section className="space-y-3">
+            <h2 className="text-base font-semibold">Markets</h2>
+            <MarketsSection
+              initialMarkets={match.markets ?? []}
+              matchId={match.id}
+              userBalance={userBalance}
+            />
+          </section>
+        </div>
 
-        {!user && (
-          <div className="bg-amber/10 border border-amber/30 rounded-lg p-4 mb-4 text-sm text-amber">
-            <a href="/login" className="underline">Sign in</a> to place bets.
-          </div>
-        )}
+        <aside className="space-y-3 lg:sticky lg:top-20 lg:self-start">
+          {!user && (
+            <Card className="p-5">
+              <p className="font-medium">Make a prediction</p>
+              <p className="mt-1 text-sm text-muted-foreground">Log in to back an outcome in any open market.</p>
+              <div className="mt-4 flex gap-2">
+                <Button asChild className="flex-1"><Link href="/login?mode=signup">Sign up</Link></Button>
+                <Button asChild variant="outline" className="flex-1"><Link href="/login">Log in</Link></Button>
+              </div>
+            </Card>
+          )}
 
-        {isReferee && (
-          <div className="bg-raised border border-rail rounded-lg p-4 mb-4 text-sm text-slate">
-            Referee accounts cannot place bets.
-          </div>
-        )}
+          {isReferee && (
+            <Card className="p-5 text-sm text-muted-foreground">
+              Referee accounts score matches and cannot place predictions.
+            </Card>
+          )}
 
-        {user && !isReferee && userBalance !== null && (
-          <div className="bg-table border border-rail rounded-lg px-4 py-2 mb-4 flex items-center justify-between">
-            <span className="text-sm text-slate">Your balance</span>
-            <span className="font-bold text-amber">{formatCredits(userBalance)}</span>
-          </div>
-        )}
+          {user && !isReferee && userBalance !== null && (
+            <Card className="p-5">
+              <p className="text-xs text-muted-foreground">Available balance</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">{formatCredits(userBalance)}</p>
+              <Link href="/dashboard" className="mt-3 inline-block text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                View portfolio
+              </Link>
+            </Card>
+          )}
 
-        <MarketsSection
-          initialMarkets={match.markets ?? []}
-          matchId={match.id}
-          userBalance={userBalance}
-        />
+          <Card className="p-5 text-sm">
+            <p className="font-medium">How payouts work</p>
+            <p className="mt-1 text-muted-foreground">
+              Every prediction goes into a shared pool. When the market settles, the people who backed the
+              winning outcome split it in proportion to their stake. Chance is each outcome&apos;s share of the pool.
+            </p>
+          </Card>
+        </aside>
       </div>
     </div>
   )

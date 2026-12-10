@@ -5,6 +5,8 @@ import { notFound } from 'next/navigation'
 import { SPORTS, SportType, hasFantasy } from '@/lib/sports'
 import { formatCredits } from '@/lib/credits'
 import DataError from '@/components/ui/DataError'
+import { Badge } from '@/components/ui/badge'
+import { sentenceCase } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,59 +24,53 @@ type ContestRow = {
 function ContestCard({ sport, contest }: { sport: string; contest: ContestRow }) {
   const locksAt = new Date(contest.locks_at)
   const isOpen = contest.status === 'open' && locksAt > new Date()
+  const inPlay = !isOpen && (contest.status === 'open' || contest.status === 'locked')
 
   return (
-    <Link href={`/sports/${sport}/fantasy/${contest.match_id}`}>
-      <div className="bg-table hover:bg-raised border border-rail hover:border-amber/50 rounded-xl p-5 transition-all cursor-pointer">
-        <div className="flex items-center justify-between mb-3">
-          <span className={`text-xs px-2 py-0.5 rounded-full font-medium text-white ${
-            isOpen ? 'bg-royal' : contest.status === 'settled' ? 'bg-rail text-slate'
-            : contest.status === 'void' ? 'bg-gold' : 'bg-crimson'
-          }`}>
-            {isOpen ? 'OPEN' : contest.status.toUpperCase()}
-          </span>
-          <span className="text-xs text-slate">
-            {isOpen ? `Locks ${format(locksAt, 'dd MMM, h:mm a')}` : format(locksAt, 'dd MMM, h:mm a')}
-          </span>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <div className="text-center flex-1">
-            <p className="font-bold text-lg">{contest.match.team_a}</p>
-          </div>
-          <div className="text-slate font-bold text-sm px-4">VS</div>
-          <div className="text-center flex-1">
-            <p className="font-bold text-lg">{contest.match.team_b}</p>
-          </div>
-        </div>
-
-        <div className="mt-3 pt-3 border-t border-rail grid grid-cols-3 gap-2 text-center">
-          <div>
-            <p className="text-xs text-slate">Entry</p>
-            <p className="text-sm font-semibold text-white">{formatCredits(Number(contest.entry_fee))}</p>
-          </div>
-          <div>
-            <p className="text-xs text-slate">Entrants</p>
-            <p className="text-sm font-semibold text-white">{contest.entrants}</p>
-          </div>
-          <div>
-            <p className="text-xs text-slate">Prize pool</p>
-            <p className="text-sm font-semibold text-gold">{formatCredits(Number(contest.prize_pool))}</p>
-          </div>
-        </div>
+    <Link
+      href={`/sports/${sport}/fantasy/${contest.match_id}`}
+      className="group flex flex-col rounded-xl border bg-card p-4 shadow-card transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+        <Badge variant={isOpen ? 'success' : inPlay ? 'live' : contest.status === 'void' ? 'warning' : 'secondary'}>
+          {isOpen ? 'Open' : inPlay ? 'In play' : sentenceCase(contest.status)}
+        </Badge>
+        <span className="tabular-nums">
+          {isOpen ? `Locks ${format(locksAt, 'd MMM, h:mm a')}` : format(locksAt, 'd MMM, h:mm a')}
+        </span>
       </div>
+
+      <h3 className="mt-3 text-[15px] font-semibold group-hover:underline group-hover:underline-offset-2">
+        {contest.match.team_a} vs {contest.match.team_b}
+      </h3>
+      {contest.match.venue && <p className="mt-0.5 text-xs text-muted-foreground">{contest.match.venue}</p>}
+
+      <dl className="mt-4 grid grid-cols-3 gap-2 border-t pt-3 text-sm">
+        <div>
+          <dt className="text-xs text-muted-foreground">Entry</dt>
+          <dd className="font-medium tabular-nums">{formatCredits(Number(contest.entry_fee))}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted-foreground">Entrants</dt>
+          <dd className="font-medium tabular-nums">{contest.entrants}</dd>
+        </div>
+        <div className="text-right">
+          <dt className="text-xs text-muted-foreground">Prize pool</dt>
+          <dd className="font-semibold tabular-nums">{formatCredits(Number(contest.prize_pool))}</dd>
+        </div>
+      </dl>
     </Link>
   )
 }
 
-function Section({ title, tone, contests, sport }: {
-  title: string; tone: string; contests: ContestRow[]; sport: string
+function Section({ title, contests, sport }: {
+  title: string; contests: ContestRow[]; sport: string
 }) {
   if (contests.length === 0) return null
   return (
-    <section>
-      <h2 className={`text-lg font-semibold mb-3 ${tone}`}>{title}</h2>
-      <div className="grid gap-4 sm:grid-cols-2">
+    <section className="space-y-3">
+      <h2 className="text-base font-semibold">{title}</h2>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {contests.map(c => <ContestCard key={c.id} sport={sport} contest={c} />)}
       </div>
     </section>
@@ -83,12 +79,11 @@ function Section({ title, tone, contests, sport }: {
 
 function PageHeader({ sport }: { sport: SportType }) {
   return (
-    <div className="flex items-center gap-3">
-      <Link href={`/sports/${sport}`} className="text-slate hover:text-white text-sm transition-colors">
+    <div className="space-y-3">
+      <Link href={`/sports/${sport}`} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
         ← {SPORTS[sport].label}
       </Link>
-      <span className="text-rail">/</span>
-      <h1 className="text-2xl font-bold text-white">🏆 Fantasy</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{SPORTS[sport].label} fantasy</h1>
     </div>
   )
 }
@@ -145,15 +140,14 @@ export default async function FantasyContestsPage({ params }: { params: { sport:
     <div className="space-y-8">
       <PageHeader sport={sport} />
 
-      <Section title="Open for entry" tone="text-amber"        contests={open}      sport={sport} />
-      <Section title="In play"        tone="text-crimson-light" contests={inPlay}    sport={sport} />
-      <Section title="Completed"      tone="text-slate"         contests={completed} sport={sport} />
+      <Section title="Open for entry" contests={open}      sport={sport} />
+      <Section title="In play"        contests={inPlay}    sport={sport} />
+      <Section title="Completed"      contests={completed} sport={sport} />
 
       {contests.length === 0 && (
-        <div className="text-center py-20 text-slate">
-          <p className="text-4xl mb-3">🏆</p>
-          <p>No fantasy contests yet.</p>
-        </div>
+        <p className="rounded-xl border border-dashed px-5 py-16 text-center text-sm text-muted-foreground">
+          No fantasy contests yet.
+        </p>
       )}
     </div>
   )

@@ -56,6 +56,17 @@ export function projectedOdds(
   return payoutPool / onOption
 }
 
+/**
+ * The crowd's implied chance for an option: its share of the money in the pool,
+ * as a whole percentage from 0 to 100. Zero when the pool is empty.
+ */
+export function impliedChance(options: PoolOption[], optionId: string): number {
+  const total = poolTotal(options)
+  const option = options.find((o) => o.id === optionId)
+  if (!option || total <= 0) return 0
+  return Math.round((optionTotal(option) / total) * 100)
+}
+
 /** "3.17x", or an em dash when there is no meaningful price. */
 export function formatOdds(odds: number): string {
   if (!odds || !Number.isFinite(odds)) return '—'

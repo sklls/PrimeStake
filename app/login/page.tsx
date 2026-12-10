@@ -4,6 +4,10 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -22,6 +26,7 @@ export default function LoginPage() {
   // force this page out of static rendering.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
+    if (params.get('mode') === 'signup') setMode('signup')
     if (params.get('error') === 'auth_callback_failed') {
       setError('That link has expired or was already used. Request a new one below.')
       // Clear it so a refresh does not keep showing the same message.
@@ -62,88 +67,89 @@ export default function LoginPage() {
     setLoading(false)
   }
 
+  const switchMode = (m: 'login' | 'signup') => { setMode(m); setError(''); setMessage('') }
+
   return (
-    <div className="min-h-screen bg-baize flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-table rounded-2xl p-8 shadow-xl border border-rail">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-amber">PrimeStake</h1>
-          <p className="text-slate mt-1 italic">Luck is for the Unprepared</p>
-        </div>
-
-        <div className="flex rounded-lg overflow-hidden mb-6 bg-baize">
-          <button
-            className={`flex-1 py-2 text-sm font-medium transition-colors ${mode === 'login' ? 'bg-amber text-white' : 'text-slate hover:text-white'}`}
-            onClick={() => { setMode('login'); setError(''); setMessage('') }}
-          >
-            Sign In
-          </button>
-          <button
-            className={`flex-1 py-2 text-sm font-medium transition-colors ${mode === 'signup' ? 'bg-amber text-white' : 'text-slate hover:text-white'}`}
-            onClick={() => { setMode('signup'); setError(''); setMessage('') }}
-          >
-            Create Account
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {mode === 'signup' && (
-            <input
-              type="text"
-              placeholder="Display Name (e.g. Rahul K)"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              autoComplete="name"
-              className="w-full px-4 py-3 bg-raised border border-rail rounded-lg text-white placeholder-slate-faded focus:outline-none focus:ring-2 focus:ring-amber"
-            />
-          )}
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete={mode === 'login' ? 'username' : 'email'}
-            className="w-full px-4 py-3 bg-raised border border-rail rounded-lg text-white placeholder-slate-faded focus:outline-none focus:ring-2 focus:ring-amber"
-          />
-          <input
-            type="password"
-            placeholder={mode === 'signup' ? 'Password (min 6 characters)' : 'Password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={mode === 'signup' ? 6 : undefined}
-            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-            className="w-full px-4 py-3 bg-raised border border-rail rounded-lg text-white placeholder-slate-faded focus:outline-none focus:ring-2 focus:ring-amber"
-          />
-
-          {error && <p className="text-crimson-light text-sm">{error}</p>}
-          {message && <p className="text-amber text-sm">{message}</p>}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 bg-amber hover:bg-amber-deep disabled:opacity-50 text-white font-semibold rounded-lg transition-colors"
-          >
-            {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
-          </button>
-        </form>
-
-        {mode === 'login' && (
-          <Link
-            href="/forgot-password"
-            className="block text-center text-sm text-amber hover:text-amber-deep transition-colors mt-4"
-          >
-            Forgot your password?
-          </Link>
-        )}
-
-        {mode === 'signup' && (
-          <p className="text-xs text-slate text-center mt-4">
-            Your account will need to be topped up by an admin before you can place bets.
+    <div className="flex min-h-[calc(100vh-9rem)] items-center justify-center">
+      <Card className="w-full max-w-sm">
+        <CardHeader className="space-y-1.5 pb-4">
+          <h1 className="text-xl font-semibold tracking-tight">
+            {mode === 'login' ? 'Log in to PrimeStake' : 'Create your account'}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {mode === 'login' ? 'New here? ' : 'Already have an account? '}
+            <button
+              type="button"
+              className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
+              onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}
+            >
+              {mode === 'login' ? 'Create an account' : 'Log in'}
+            </button>
           </p>
-        )}
-      </div>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === 'signup' && (
+              <div className="space-y-1.5">
+                <Label htmlFor="name">Display name</Label>
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="Rahul K"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  autoComplete="name"
+                />
+              </div>
+            )}
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete={mode === 'login' ? 'username' : 'email'}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                {mode === 'login' && (
+                  <Link href="/forgot-password" className="text-xs text-muted-foreground hover:text-foreground">
+                    Forgot password?
+                  </Link>
+                )}
+              </div>
+              <Input
+                id="password"
+                type="password"
+                placeholder={mode === 'signup' ? 'At least 6 characters' : undefined}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={mode === 'signup' ? 6 : undefined}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              />
+            </div>
+
+            {error && <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
+            {message && <p className="rounded-md bg-primary/10 px-3 py-2 text-sm text-primary">{message}</p>}
+
+            <Button type="submit" disabled={loading} className="w-full" size="lg">
+              {loading ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}
+            </Button>
+          </form>
+
+          {mode === 'signup' && (
+            <p className="mt-4 text-xs text-muted-foreground">
+              New accounts start at 0 CR. An admin tops you up before your first prediction.
+            </p>
+          )}
+        </CardContent>
+      </Card>
     </div>
   )
 }

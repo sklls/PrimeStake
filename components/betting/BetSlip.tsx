@@ -3,6 +3,9 @@
 import { useState, useEffect } from 'react'
 import { projectedOdds, projectedReturn, formatOdds } from '@/lib/parimutuel'
 import { formatCredits } from '@/lib/credits'
+import { Check } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 type BetOption = {
   id: string
@@ -85,94 +88,96 @@ export default function BetSlip({
 
   if (confirmed) {
     return (
-      <div className="text-center py-4 text-amber font-semibold">
-        Bet placed successfully!
+      <div className="flex items-center gap-2 py-2 text-sm font-medium text-primary">
+        <Check className="h-4 w-4" /> Prediction placed on {selectedOption.label}
       </div>
     )
   }
 
   const quickAmounts = [50, 100, 200, 500]
+  const stake = parseFloat(amount)
+  const hasStake = !isNaN(stake) && stake > 0
 
   return (
     <div className="space-y-3">
-      {isEarlyBird && (
-        <div className="bg-gold/10 border border-gold/30 rounded-lg px-3 py-2 text-xs text-gold flex items-center gap-2">
-          <span>⚡</span>
-          <span>Early bird! Bets in the first 30 min count as <strong>up to 1.1×</strong> when the pool is shared out.</span>
-        </div>
-      )}
-
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-slate">
-          Backing: <span className="text-white font-medium">{selectedOption.label}</span>
+      <div className="flex items-center justify-between text-sm">
+        <p className="text-muted-foreground">
+          Backing <span className="font-medium text-foreground">{selectedOption.label}</span>
         </p>
         {userBalance !== null && (
-          <p className="text-xs text-slate">Balance: {formatCredits(userBalance)}</p>
+          <p className="text-xs text-muted-foreground tabular-nums">Balance {formatCredits(userBalance)}</p>
         )}
       </div>
 
-      <div className="flex gap-2">
-        {quickAmounts.map((q) => (
-          <button
-            key={q}
-            onClick={() => setAmount(String(q))}
-            className="flex-1 py-1 text-xs bg-raised hover:bg-rail rounded text-slate transition-colors"
-          >
-            {formatCredits(q)}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex gap-3">
-        <input
-          type="number"
-          min="1"
-          placeholder="Enter amount (CR)"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          className="flex-1 px-3 py-2 bg-baize border border-rail rounded-lg text-white placeholder-slate-faded focus:outline-none focus:ring-2 focus:ring-amber text-sm"
-        />
-      </div>
-
-      {previewOdds !== null && parseFloat(amount) > 0 && (
-        <div className="bg-baize rounded-lg p-3 text-sm space-y-1">
-          <div className="flex justify-between text-slate">
-            <span>Projected odds</span>
-            <span className="text-gold font-bold">{formatOdds(previewOdds)}</span>
-          </div>
-          <div className="flex justify-between text-slate">
-            <span>Stake</span>
-            <span>{formatCredits(parseFloat(amount))}</span>
-          </div>
-          <div className="flex justify-between font-semibold text-white border-t border-rail pt-1 mt-1">
-            <span>Projected return</span>
-            <span className="text-amber">
-              ~{formatCredits(projectedReturn(parseFloat(amount), previewOdds))}
-            </span>
-          </div>
-          <p className="text-[11px] text-slate pt-1 leading-snug">
-            Winners share the pool. Your final payout depends on how much is
-            backing this option when the market closes, so this figure will move.
-          </p>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="relative flex-1">
+          <Input
+            type="number"
+            min="1"
+            inputMode="numeric"
+            placeholder="Amount"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className="pr-10 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            autoFocus
+          />
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">CR</span>
         </div>
+        <div className="flex gap-1.5">
+          {quickAmounts.map((q) => (
+            <Button
+              key={q}
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setAmount(String(q))}
+              className="h-10 flex-1 tabular-nums sm:flex-none"
+            >
+              {q}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {isEarlyBird && (
+        <p className="text-xs text-warning">
+          Early bird: predictions in the first 30 minutes count up to 1.1× when the pool is shared out.
+        </p>
       )}
 
-      {error && <p className="text-crimson-light text-sm">{error}</p>}
+      {previewOdds !== null && hasStake && (
+        <dl className="space-y-1.5 rounded-lg border bg-muted/40 p-3 text-sm">
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">Projected odds</dt>
+            <dd className="font-medium tabular-nums">{formatOdds(previewOdds)}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">Stake</dt>
+            <dd className="tabular-nums">{formatCredits(stake)}</dd>
+          </div>
+          <div className="flex justify-between border-t pt-1.5 font-semibold">
+            <dt>To win</dt>
+            <dd className="text-primary tabular-nums">~{formatCredits(projectedReturn(stake, previewOdds))}</dd>
+          </div>
+          <p className="pt-0.5 text-xs leading-snug text-muted-foreground">
+            Winners share the pool, so this moves until the market closes.
+          </p>
+        </dl>
+      )}
+
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
       <div className="flex gap-2">
-        <button
-          onClick={onClose}
-          className="flex-1 py-2 bg-raised hover:bg-rail text-slate rounded-lg text-sm transition-colors"
-        >
+        <Button variant="ghost" onClick={onClose} className="flex-1 sm:flex-none">
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={handlePlaceBet}
-          disabled={loading || !amount || parseFloat(amount) <= 0}
-          className="flex-1 py-2 bg-amber hover:bg-amber-deep disabled:opacity-50 text-white font-semibold rounded-lg text-sm transition-colors"
+          disabled={loading || !hasStake}
+          className="flex-1"
         >
-          {loading ? 'Placing...' : 'Confirm Bet'}
-        </button>
+          {loading ? 'Placing…' : hasStake ? `Place ${formatCredits(stake)}` : 'Place prediction'}
+        </Button>
       </div>
     </div>
   )

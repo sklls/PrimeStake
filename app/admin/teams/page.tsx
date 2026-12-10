@@ -54,12 +54,12 @@ export default function AdminTeamsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">Manage Teams</h1>
-        <p className="text-slate text-sm mt-1">Add teams per sport before creating matches</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Manage Teams</h1>
+        <p className="text-muted-foreground text-sm mt-1">Add teams per sport before creating matches</p>
       </div>
 
       {msg && (
-        <p className="text-sm px-3 py-2 bg-raised border border-rail rounded-lg text-slate">
+        <p className="text-sm px-3 py-2 bg-muted border border-border rounded-lg text-muted-foreground">
           {msg}
         </p>
       )}
@@ -72,11 +72,11 @@ export default function AdminTeamsPage() {
             onClick={() => { setActiveSport(sport); setMsg('') }}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               activeSport === sport
-                ? 'bg-amber text-white'
-                : 'bg-table text-slate border border-rail hover:border-amber/50'
+                ? 'bg-primary text-white'
+                : 'bg-card text-muted-foreground border border-border hover:border-primary/50'
             }`}
           >
-            {SPORTS[sport].emoji} {SPORTS[sport].label}
+            {SPORTS[sport].label}
           </button>
         ))}
       </div>
@@ -88,12 +88,12 @@ export default function AdminTeamsPage() {
           value={newName}
           onChange={e => setNewName(e.target.value)}
           placeholder={`New ${SPORTS[activeSport].label} team name`}
-          className="flex-1 px-3 py-2 bg-raised border border-rail rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber"
+          className="flex-1 px-3 py-2 bg-background border border-input shadow-sm rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring"
         />
         <button
           type="submit"
           disabled={loading}
-          className="px-4 py-2 bg-amber hover:bg-amber-deep text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+          className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
         >
           + Add
         </button>
@@ -102,19 +102,19 @@ export default function AdminTeamsPage() {
       {/* Teams list */}
       <div className="space-y-2">
         {teams.length === 0 ? (
-          <p className="text-slate text-sm py-6 text-center">
+          <p className="text-muted-foreground text-sm py-6 text-center">
             No {SPORTS[activeSport].label} teams yet. Add one above.
           </p>
         ) : (
           teams.map(team => (
             <div
               key={team.id}
-              className="flex items-center justify-between bg-table border border-rail rounded-lg px-4 py-3"
+              className="flex items-center justify-between bg-card border border-border rounded-lg px-4 py-3"
             >
-              <span className="text-white text-sm font-medium">{team.name}</span>
+              <span className="text-foreground text-sm font-medium">{team.name}</span>
               <button
                 onClick={() => deleteTeam(team.id, team.name)}
-                className="text-xs px-2 py-1 bg-crimson/10 hover:bg-crimson/20 text-crimson-light rounded transition-colors"
+                className="text-xs px-2 py-1 bg-destructive/10 hover:bg-destructive/20 text-destructive rounded transition-colors"
               >
                 Delete
               </button>

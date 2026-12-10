@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { poolTotal, optionTotal, projectedOdds, formatOdds, projectedReturn } from './parimutuel'
+import { poolTotal, optionTotal, projectedOdds, formatOdds, projectedReturn, impliedChance } from './parimutuel'
 
 describe('pool totals', () => {
   it('sums stakes and seeds across every option', () => {
@@ -432,5 +432,20 @@ describe('settleMarket', () => {
     expect(result.kind).toBe('void')
     if (result.kind !== 'void') return
     expect(result.refunds).toEqual([])
+  })
+})
+
+describe('impliedChance', () => {
+  const opts = [
+    { id: 'a', total_amount_bet: '300', seed_amount: '0' },
+    { id: 'b', total_amount_bet: 100, seed_amount: 100 },
+  ]
+  it('is the option share of the whole pool, as a whole percent', () => {
+    expect(impliedChance(opts, 'a')).toBe(60)
+    expect(impliedChance(opts, 'b')).toBe(40)
+  })
+  it('is zero for an empty pool or an unknown option', () => {
+    expect(impliedChance([{ id: 'a', total_amount_bet: 0, seed_amount: 0 }], 'a')).toBe(0)
+    expect(impliedChance(opts, 'zzz')).toBe(0)
   })
 })

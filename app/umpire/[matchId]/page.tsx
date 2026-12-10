@@ -147,8 +147,8 @@ export default function UmpireMatchPage({ params }: { params: { matchId: string 
     [data?.match.team_a, data?.match.team_b],
   )
 
-  if (loadError) return <p className="text-crimson-light text-center py-10">{loadError}</p>
-  if (!data) return <p className="text-slate text-center py-10">Loading…</p>
+  if (loadError) return <p className="text-destructive text-center py-10">{loadError}</p>
+  if (!data) return <p className="text-muted-foreground text-center py-10">Loading…</p>
 
   const { match, score, me, squads, events } = data
   const sport = match.sport
@@ -208,83 +208,83 @@ export default function UmpireMatchPage({ params }: { params: { matchId: string 
       {sheet}
 
       <div>
-        <Link href="/umpire" className="text-sm text-slate hover:text-white">← All matches</Link>
-        <p className="text-xs text-slate mt-2">{SPORTS[sport]?.emoji} {SPORTS[sport]?.label} · {format(new Date(match.match_date), 'dd MMM, h:mm a')}{match.venue ? ` · ${match.venue}` : ''}</p>
-        <h1 className="text-xl font-bold text-white">{match.team_a} vs {match.team_b}</h1>
+        <Link href="/umpire" className="text-sm text-muted-foreground hover:text-foreground">← All matches</Link>
+        <p className="text-xs text-muted-foreground mt-2">{SPORTS[sport]?.label} · {format(new Date(match.match_date), 'dd MMM, h:mm a')}{match.venue ? ` · ${match.venue}` : ''}</p>
+        <h1 className="text-xl font-bold text-foreground">{match.team_a} vs {match.team_b}</h1>
       </div>
 
       {!online && (
-        <p className="rounded-lg px-3 py-2 text-sm bg-crimson/20 border border-crimson/40 text-crimson-light">
+        <p className="rounded-lg px-3 py-2 text-sm bg-destructive/20 border border-destructive/40 text-destructive">
           No connection. Taps will not be saved until you are back online.
         </p>
       )}
       {error && (
-        <p className="rounded-lg px-3 py-2 text-sm bg-crimson/10 border border-crimson/30 text-crimson-light">{error}</p>
+        <p className="rounded-lg px-3 py-2 text-sm bg-destructive/10 border border-destructive/30 text-destructive">{error}</p>
       )}
 
       {!score && (
-        <div className="bg-table border border-rail rounded-xl p-4 space-y-3">
-          <h2 className="font-semibold text-white">Set up the match</h2>
+        <div className="bg-card border border-border rounded-xl shadow-card p-4 space-y-3">
+          <h2 className="font-semibold text-foreground">Set up the match</h2>
           {match.status === 'completed' || match.status === 'cancelled' ? (
-            <p className="text-sm text-slate">This match is {match.status}.</p>
+            <p className="text-sm text-muted-foreground">This match is {match.status}.</p>
           ) : (
             <SettingsForm
               sport={sport} teams={teams} busy={busy} submitLabel="Start match"
               onSubmit={settings => act({ action: 'start', settings })}
             />
           )}
-          <p className="text-xs text-slate">Starting marks the match live for everyone and locks its fantasy contest.</p>
+          <p className="text-xs text-muted-foreground">Starting marks the match live for everyone and locks its fantasy contest.</p>
         </div>
       )}
 
       {board && <ScoreboardView board={board} teams={teams} showFeed={false} />}
 
       {score && ended && (
-        <div className="bg-table border border-rail rounded-xl p-4 space-y-2 text-sm">
-          <p className="text-white font-semibold">Final whistle{score.ended_at ? ` at ${format(new Date(score.ended_at), 'h:mm a')}` : ''}.</p>
-          <p className="text-slate">Betting is closed. The admin settles each market from the matches page.</p>
+        <div className="bg-card border border-border rounded-xl shadow-card p-4 space-y-2 text-sm">
+          <p className="text-foreground font-semibold">Final whistle{score.ended_at ? ` at ${format(new Date(score.ended_at), 'h:mm a')}` : ''}.</p>
+          <p className="text-muted-foreground">Betting is closed. The admin settles each market from the matches page.</p>
           {me.role === 'admin' && (
             <button
               disabled={busy}
               onClick={() => { if (confirm('Reopen this match? It goes back to live.')) act({ action: 'reopen' }) }}
-              className="min-h-12 px-4 rounded-xl bg-raised text-white font-semibold"
+              className="min-h-12 px-4 rounded-xl bg-muted text-foreground font-semibold"
             >Reopen match</button>
           )}
         </div>
       )}
 
       {score && !ended && !mine && (
-        <div className="bg-table border border-gold/40 rounded-xl p-4 space-y-3">
-          <p className="text-sm text-white">{score.scorer_name ?? 'Someone else'} is scoring this match.</p>
+        <div className="bg-card border border-warning/40 rounded-xl p-4 space-y-3">
+          <p className="text-sm text-foreground">{score.scorer_name ?? 'Someone else'} is scoring this match.</p>
           <button
             disabled={busy}
             onClick={() => { if (confirm(`Take over from ${score.scorer_name ?? 'the current scorer'}? Their screen will stop accepting taps.`)) act({ action: 'takeover' }) }}
-            className="w-full min-h-14 rounded-xl bg-gold text-baize font-bold"
+            className="w-full min-h-14 rounded-xl bg-warning text-white font-bold"
           >Take over scoring</button>
         </div>
       )}
 
       {mine && board && (
         <>
-          <div className="bg-table border border-rail rounded-xl p-3">
+          <div className="bg-card border border-border rounded-xl shadow-card p-3">
             {/* Not disabled while saving: taps queue and go out in order. */}
             <Console
               board={board} settings={score!.settings} teams={teams} squads={squads}
               busy={!online} send={send} choose={choose}
             />
             {pending > 0 && (
-              <p className="text-xs text-slate text-center mt-2">
+              <p className="text-xs text-muted-foreground text-center mt-2">
                 Saving {pending} tap{pending === 1 ? '' : 's'}…
               </p>
             )}
-            {dropNotice && <p className="text-xs text-gold text-center mt-2">{dropNotice}</p>}
+            {dropNotice && <p className="text-xs text-warning text-center mt-2">{dropNotice}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <button
               disabled={busy || pending > 0 || !lastLive}
               onClick={() => lastLive && act({ action: 'void', seq: lastLive.seq })}
-              className="min-h-14 rounded-xl bg-raised text-white font-semibold disabled:opacity-40"
+              className="min-h-14 rounded-xl bg-muted text-foreground font-semibold disabled:opacity-40"
             >↶ Undo last</button>
             <button
               disabled={busy || pending > 0}
@@ -292,15 +292,15 @@ export default function UmpireMatchPage({ params }: { params: { matchId: string 
                 const r = board.result ? `\n\n${board.result}` : '\n\nNo result has been reached yet.'
                 if (confirm(`Blow the final whistle? Betting on this match closes.${r}`)) act({ action: 'end' })
               }}
-              className="min-h-14 rounded-xl bg-crimson text-white font-semibold"
+              className="min-h-14 rounded-xl bg-destructive text-white font-semibold"
             >End match</button>
           </div>
 
-          <button onClick={() => setShowSettings(s => !s)} className="text-xs text-slate underline">
+          <button onClick={() => setShowSettings(s => !s)} className="text-xs text-muted-foreground underline">
             {showSettings ? 'Hide match settings' : 'Match settings'}
           </button>
           {showSettings && (
-            <div className="bg-table border border-rail rounded-xl p-4">
+            <div className="bg-card border border-border rounded-xl shadow-card p-4">
               <SettingsForm
                 sport={sport} teams={teams} busy={busy} initial={score!.settings} submitLabel="Save settings"
                 onSubmit={async s => { if (await act({ action: 'settings', settings: s })) setShowSettings(false) }}
@@ -311,11 +311,11 @@ export default function UmpireMatchPage({ params }: { params: { matchId: string 
       )}
 
       {board && recent.length > 0 && (
-        <div className="bg-table border border-rail rounded-xl overflow-hidden">
-          <p className="px-4 py-2 text-xs font-semibold text-slate border-b border-rail">
+        <div className="bg-card border border-border rounded-xl shadow-card overflow-hidden">
+          <p className="px-4 py-2 text-xs font-semibold text-muted-foreground border-b border-border">
             {canCorrect ? 'Recent entries · tap one to correct it' : 'Recent entries'}
           </p>
-          <ul className="divide-y divide-rail/50">
+          <ul className="divide-y divide-border/50">
             {recent.map(r => (
               <li key={r.seq}>
                 <button
@@ -323,9 +323,9 @@ export default function UmpireMatchPage({ params }: { params: { matchId: string 
                   onClick={() => correct(r.seq)}
                   className="w-full text-left px-4 py-3 flex gap-3 text-sm disabled:cursor-default"
                 >
-                  <span className="w-12 shrink-0 text-xs text-slate tabular-nums pt-0.5">{r.tag ?? ''}</span>
-                  <span className="flex-1 text-white">{r.text}</span>
-                  {canCorrect && <span className="text-slate text-xs pt-0.5">Edit</span>}
+                  <span className="w-12 shrink-0 text-xs text-muted-foreground tabular-nums pt-0.5">{r.tag ?? ''}</span>
+                  <span className="flex-1 text-foreground">{r.text}</span>
+                  {canCorrect && <span className="text-muted-foreground text-xs pt-0.5">Edit</span>}
                 </button>
               </li>
             ))}

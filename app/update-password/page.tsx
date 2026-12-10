@@ -57,47 +57,43 @@ export default function UpdatePasswordPage() {
 
   if (status === 'checking') {
     return (
-      <div className="min-h-screen bg-baize flex items-center justify-center px-4">
-        <p className="text-slate text-sm">Checking your link...</p>
+      <div className="flex min-h-[calc(100vh-9rem)] items-center justify-center">
+        <p className="text-muted-foreground text-sm">Checking your link…</p>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-baize flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-table rounded-2xl p-8 shadow-xl border border-rail">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-amber">PrimeStake</h1>
-          <p className="text-slate mt-1 italic">Luck is for the Unprepared</p>
-        </div>
+    <div className="flex min-h-[calc(100vh-9rem)] items-center justify-center">
+      <div className="w-full max-w-sm rounded-xl border bg-card p-6 shadow-card">
 
         {status === 'no-session' ? (
           <div className="space-y-4">
-            <h2 className="text-xl font-semibold text-white text-center">This link has expired</h2>
-            <p className="text-slate text-sm text-center">
+            <h2 className="text-lg font-semibold tracking-tight">This link has expired</h2>
+            <p className="text-muted-foreground text-sm">
               Reset links last about an hour and work only once. Request a fresh one and it will
               work straight away.
             </p>
             <Link
               href="/forgot-password"
-              className="block w-full py-3 bg-amber hover:bg-amber-deep text-white font-semibold rounded-lg transition-colors text-center"
+              className="inline-flex h-11 w-full items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-50"
             >
               Send a new link
             </Link>
             <Link
               href="/login"
-              className="block text-center text-sm text-amber hover:text-amber-deep transition-colors"
+              className="block text-center text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
-              Back to sign in
+              Back to log in
             </Link>
           </div>
         ) : (
           <>
-            <h2 className="text-xl font-semibold text-white text-center mb-2">
+            <h2 className="text-lg font-semibold tracking-tight mb-2">
               Choose a new password
             </h2>
             {/* The rule is stated before they type, not after they submit. */}
-            <p className="text-slate text-sm text-center mb-6">
+            <p className="text-muted-foreground text-sm mb-6">
               At least {MIN_PASSWORD_LENGTH} characters.
             </p>
 
@@ -110,7 +106,7 @@ export default function UpdatePasswordPage() {
                 required
                 autoFocus
                 autoComplete="new-password"
-                className="w-full px-4 py-3 bg-raised border border-rail rounded-lg text-white placeholder-slate-faded focus:outline-none focus:ring-2 focus:ring-amber"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:border-ring"
               />
               <input
                 type={reveal ? 'text' : 'password'}
@@ -119,27 +115,27 @@ export default function UpdatePasswordPage() {
                 onChange={(e) => setConfirm(e.target.value)}
                 required
                 autoComplete="new-password"
-                className="w-full px-4 py-3 bg-raised border border-rail rounded-lg text-white placeholder-slate-faded focus:outline-none focus:ring-2 focus:ring-amber"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:border-ring"
               />
 
-              <label className="flex items-center gap-2 text-xs text-slate cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
                 <input
                   type="checkbox"
                   checked={reveal}
                   onChange={(e) => setReveal(e.target.checked)}
-                  className="accent-amber"
+                  className="accent-primary"
                 />
                 Show passwords
               </label>
 
-              {error && <p className="text-crimson-light text-sm">{error}</p>}
+              {error && <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-amber hover:bg-amber-deep disabled:opacity-50 text-white font-semibold rounded-lg transition-colors"
+                className="inline-flex h-11 w-full items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-50"
               >
-                {loading ? 'Saving...' : 'Save new password'}
+                {loading ? 'Saving…' : 'Save new password'}
               </button>
             </form>
           </>
