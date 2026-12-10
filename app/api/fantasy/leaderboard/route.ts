@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const contestId = searchParams.get('contestId')
   if (!contestId) return NextResponse.json({ error: 'Missing contestId' }, { status: 400 })
 
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
 
   const admin = createAdminClient()

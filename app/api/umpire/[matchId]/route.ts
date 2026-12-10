@@ -46,7 +46,7 @@ const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('reopen'), version: z.number().int() }),
 ])
 
-type Ctx = { params: { matchId: string } }
+type Ctx = { params: Promise<{ matchId: string }> }
 
 async function loadMatch(admin: SupabaseClient, matchId: string): Promise<MatchRow | null> {
   const { data } = await admin.from('matches').select(MATCH_COLUMNS).eq('id', matchId).maybeSingle()
@@ -57,7 +57,8 @@ function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status })
 }
 
-export async function GET(_req: Request, { params }: Ctx) {
+export async function GET(_req: Request, ctx: Ctx) {
+  const params = await ctx.params
   const staff = await getStaff()
   if (!staff) return json({ error: 'Forbidden' }, 403)
   if (!Id.safeParse(params.matchId).success) return json({ error: 'Bad match id' }, 400)
@@ -74,7 +75,8 @@ export async function GET(_req: Request, { params }: Ctx) {
   return json({ match, score, events, squads, me: { id: staff.id, role: staff.role } })
 }
 
-export async function POST(request: Request, { params }: Ctx) {
+export async function POST(request: Request, ctx: Ctx) {
+  const params = await ctx.params
   if (!Id.safeParse(params.matchId).success) return json({ error: 'Bad match id' }, 400)
   const parsed = Body.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return json({ error: 'Invalid request' }, 400)

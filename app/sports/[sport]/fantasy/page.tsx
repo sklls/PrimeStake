@@ -88,8 +88,8 @@ function PageHeader({ sport }: { sport: SportType }) {
   )
 }
 
-export default async function FantasyContestsPage({ params }: { params: { sport: string } }) {
-  const sport = params.sport as SportType
+export default async function FantasyContestsPage({ params }: { params: Promise<{ sport: string }> }) {
+  const sport = (await params).sport as SportType
   if (!SPORTS[sport]) notFound()
   if (!hasFantasy(sport)) notFound()
 

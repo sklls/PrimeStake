@@ -12,15 +12,16 @@ import { formatCredits } from '@/lib/credits'
 export const dynamic = 'force-dynamic'
 
 export default async function ContestPage({
-  params,
+  params: paramsPromise,
 }: {
-  params: { sport: string; matchId: string }
+  params: Promise<{ sport: string; matchId: string }>
 }) {
+  const params = await paramsPromise
   const sport = params.sport as SportType
   if (!SPORTS[sport] || !hasFantasy(sport)) notFound()
 
   const admin = createAdminClient()
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
 
   const { data: match, error: matchErr } = await admin

@@ -15,7 +15,7 @@ const STATUS_COLORS: Record<string, string> = {
 }
 
 export default async function LedgerPage() {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 

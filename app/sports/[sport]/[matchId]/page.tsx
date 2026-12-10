@@ -15,11 +15,12 @@ import { Card } from '@/components/ui/card'
 
 export const dynamic = 'force-dynamic'
 
-export default async function MatchPage({ params }: { params: { sport: string; matchId: string } }) {
+export default async function MatchPage({ params: paramsPromise }: { params: Promise<{ sport: string; matchId: string }> }) {
+  const params = await paramsPromise
   const sport = params.sport as SportType
   if (!SPORTS[sport]) notFound()
 
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   const [{ data: match }, { data: { user } }, { data: scoreRow }] = await Promise.all([
     supabase
       .from('matches')

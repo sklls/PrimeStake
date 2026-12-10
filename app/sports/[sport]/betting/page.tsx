@@ -29,11 +29,11 @@ function scoreOf(m: Match) {
   return row?.state ?? null
 }
 
-export default async function SportBettingPage({ params }: { params: { sport: string } }) {
-  const sport = params.sport as SportType
+export default async function SportBettingPage({ params }: { params: Promise<{ sport: string }> }) {
+  const sport = (await params).sport as SportType
   if (!SPORTS[sport]) notFound()
 
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   const { data: matches } = await supabase
     .from('matches')
     .select('*, markets(id, market_type, status, title, bet_options(id, label, total_amount_bet, seed_amount))')
