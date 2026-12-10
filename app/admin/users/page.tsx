@@ -8,6 +8,7 @@ type User = {
   display_name: string
   wallet_balance: number
   role: string
+  approved: boolean
 }
 
 export default function AdminUsersPage() {
@@ -24,7 +25,12 @@ export default function AdminUsersPage() {
 
   async function loadUsers() {
     const res = await fetch('/api/admin/users')
-    if (res.ok) setUsers(await res.json())
+    if (res.ok) {
+      const list: User[] = await res.json()
+      // Players waiting for approval first, so new sign-ups are not missed.
+      list.sort((a, b) => Number(isPending(a)) === Number(isPending(b)) ? 0 : isPending(a) ? -1 : 1)
+      setUsers(list)
+    }
     setLoading(false)
   }
 
@@ -94,6 +100,28 @@ export default function AdminUsersPage() {
     }
   }
 
+  async function handleApproval(user: User) {
+    const approve = !user.approved
+    if (!approve && !confirm(`Remove ${user.display_name}'s approval?\n\nThey will stop receiving the weekly stipend.`)) return
+    setMsg('')
+    const res = await fetch('/api/admin/users', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: user.id, approved: approve }),
+    })
+    const d = await res.json().catch(() => ({}))
+    if (res.ok) {
+      setMsg(approve
+        ? `${user.display_name} is approved and will get the weekly stipend`
+        : `${user.display_name} will no longer get the weekly stipend`)
+      setMsgType('success')
+      loadUsers()
+    } else {
+      setMsg(d.error ?? 'Could not change approval')
+      setMsgType('error')
+    }
+  }
+
   async function handlePasswordReset(user: User) {
     if (!confirm(
       `Set a new temporary password for ${user.display_name}?\n\n` +
@@ -119,12 +147,21 @@ export default function AdminUsersPage() {
 
   if (loading) return <div className="text-muted-foreground py-10 text-center">Loading...</div>
 
+  const pendingCount = users.filter(isPending).length
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">User Wallets</h1>
         <p className="text-muted-foreground text-sm mt-1">Issue in-game credits to a player</p>
       </div>
+
+      {pendingCount > 0 && (
+        <div className="rounded-lg px-4 py-2 text-sm border bg-warning/10 border-warning/30 text-warning">
+          {pendingCount === 1 ? '1 player is' : `${pendingCount} players are`} waiting for approval.
+          Only approved players receive the weekly stipend.
+        </div>
+      )}
 
       {msg && (
         <div className={`rounded-lg px-4 py-2 text-sm border ${
@@ -222,6 +259,7 @@ export default function AdminUsersPage() {
                   <p className="font-medium text-foreground">{u.display_name}</p>
                   <p className={`text-xs capitalize ${u.role === 'umpire' ? 'text-warning' : 'text-muted-foreground'}`}>
                     {u.role === 'umpire' ? 'referee' : u.role}
+                    {isPending(u) && <span className="ml-2 normal-case text-warning">· awaiting approval</span>}
                   </p>
                 </td>
                 <td className="px-4 py-3 text-right font-semibold text-success">
@@ -229,6 +267,18 @@ export default function AdminUsersPage() {
                 </td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-2">
+                    {u.role === 'user' && (
+                      <button
+                        onClick={() => handleApproval(u)}
+                        className={`px-3 py-1 rounded text-xs font-medium ${
+                          u.approved
+                            ? 'bg-muted hover:bg-accent text-muted-foreground'
+                            : 'bg-success hover:bg-success/90 text-white'
+                        }`}
+                      >
+                        {u.approved ? 'Unapprove' : 'Approve'}
+                      </button>
+                    )}
                     <button
                       onClick={() => { setSelected(u); setAmount(''); setDescription('') }}
                       className="px-3 py-1 bg-info hover:bg-info/90 text-white rounded text-xs font-medium"
@@ -271,4 +321,9 @@ export default function AdminUsersPage() {
       </div>
     </div>
   )
+}
+
+/** A player account an admin has not approved for the weekly stipend yet. */
+function isPending(u: User) {
+  return u.role === 'user' && !u.approved
 }

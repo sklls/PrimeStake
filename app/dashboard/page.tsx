@@ -66,6 +66,12 @@ export default async function DashboardPage() {
         {profile?.display_name && <p className="mt-1 text-sm text-muted-foreground">{profile.display_name}</p>}
       </div>
 
+      {profile?.role === 'user' && profile?.approved === false && (
+        <p className="rounded-lg border border-warning/30 bg-warning/10 px-4 py-2 text-sm text-warning">
+          Your account is waiting for an admin to approve it. Once approved, you&apos;ll receive the weekly stipend.
+        </p>
+      )}
+
       <Card className="grid grid-cols-2 gap-px overflow-hidden bg-border sm:grid-cols-4">
         <Stat label="Balance" value={formatCredits(Number(profile?.wallet_balance ?? 0))} sub={atStake > 0 ? `${formatCredits(atStake)} in open positions` : undefined} />
         <Stat

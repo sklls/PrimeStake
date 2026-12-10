@@ -2,11 +2,13 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createServerSupabaseClient, createAdminClient } from '@/lib/supabase-server'
 
-const RoleSchema = z.object({
+const PatchSchema = z.object({
   id: z.string().uuid(),
   // Only between player and referee. Admin is never granted or removed here.
-  role: z.enum(['user', 'umpire']),
-})
+  role: z.enum(['user', 'umpire']).optional(),
+  // Approved players receive the weekly stipend; new sign-ups start unapproved.
+  approved: z.boolean().optional(),
+}).refine(b => b.role !== undefined || b.approved !== undefined, { message: 'Nothing to change' })
 
 async function verifyAdmin() {
   const supabase = await createServerSupabaseClient()
@@ -30,7 +32,7 @@ export async function GET() {
   // Fetch existing profiles
   const { data: profiles, error: profileError } = await admin
     .from('profiles')
-    .select('id, display_name, wallet_balance, role')
+    .select('id, display_name, wallet_balance, role, approved')
   if (profileError) return NextResponse.json({ error: profileError.message }, { status: 500 })
 
   const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]))
@@ -46,7 +48,7 @@ export async function GET() {
     const { data: newProfile } = await admin
       .from('profiles')
       .insert({ id: u.id, display_name, role: 'user', wallet_balance: 0 })
-      .select('id, display_name, wallet_balance, role')
+      .select('id, display_name, wallet_balance, role, approved')
       .single()
     if (newProfile) profileMap.set(newProfile.id, newProfile)
   }
@@ -58,26 +60,31 @@ export async function GET() {
   return NextResponse.json(result)
 }
 
-// PATCH /api/admin/users  { id, role: 'user' | 'umpire' } — make an account a
-// referee, or return it to a normal player.
+// PATCH /api/admin/users  { id, role?: 'user' | 'umpire', approved?: boolean }
+// Make an account a referee or a player again, and approve or unapprove it
+// for the weekly stipend.
 export async function PATCH(request: Request) {
   const admin_user = await verifyAdmin()
   if (!admin_user) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  const parsed = RoleSchema.safeParse(await request.json().catch(() => null))
+  const parsed = PatchSchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
-  const { id, role } = parsed.data
+  const { id, role, approved } = parsed.data
 
   const admin = createAdminClient()
   const { data: target } = await admin.from('profiles').select('role').eq('id', id).maybeSingle()
   if (!target) return NextResponse.json({ error: 'User not found' }, { status: 404 })
   if (target.role === 'admin') {
-    return NextResponse.json({ error: 'Admin accounts keep their role' }, { status: 400 })
+    return NextResponse.json({ error: 'Admin accounts cannot be changed here' }, { status: 400 })
   }
 
-  const { error } = await admin.from('profiles').update({ role }).eq('id', id)
+  const updates: { role?: string; approved?: boolean } = {}
+  if (role !== undefined) updates.role = role
+  if (approved !== undefined) updates.approved = approved
+
+  const { error } = await admin.from('profiles').update(updates).eq('id', id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json({ success: true, role })
+  return NextResponse.json({ success: true, ...updates })
 }
 
 // DELETE /api/admin/users?id=<user_id>  — resets wallet to 0
