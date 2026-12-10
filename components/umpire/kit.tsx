@@ -66,13 +66,13 @@ export function useSheet() {
       onClick={() => close(undefined)}
     >
       <div
-        className="w-full sm:max-w-md bg-table border-t sm:border border-rail rounded-t-2xl sm:rounded-2xl p-4 max-h-[85vh] overflow-y-auto"
+        className="w-full sm:max-w-md bg-card border-t sm:border border-border rounded-t-2xl sm:rounded-2xl p-4 max-h-[85vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
-        <h3 className="text-base font-semibold text-white mb-1">{spec.title}</h3>
-        {spec.note && <p className="text-xs text-slate mb-3">{spec.note}</p>}
+        <h3 className="text-base font-semibold text-foreground mb-1">{spec.title}</h3>
+        {spec.note && <p className="text-xs text-muted-foreground mb-3">{spec.note}</p>}
         {spec.options.length === 0 && (
-          <p className="text-sm text-gold my-3">Nobody to choose from. Add the squad on the Teams page.</p>
+          <p className="text-sm text-warning my-3">Nobody to choose from. Add the squad on the Teams page.</p>
         )}
         <div className="grid grid-cols-2 gap-2 mt-2">
           {spec.options.map((o, i) => (
@@ -89,12 +89,12 @@ export function useSheet() {
         {spec.skipLabel && (
           <button
             onClick={() => close(null)}
-            className="w-full mt-3 min-h-12 rounded-xl bg-raised text-slate font-medium"
+            className="w-full mt-3 min-h-12 rounded-xl bg-muted text-muted-foreground font-medium"
           >
             {spec.skipLabel}
           </button>
         )}
-        <button onClick={() => close(undefined)} className="w-full mt-2 min-h-12 rounded-xl text-slate">
+        <button onClick={() => close(undefined)} className="w-full mt-2 min-h-12 rounded-xl text-muted-foreground">
           Cancel
         </button>
       </div>
@@ -106,11 +106,11 @@ export function useSheet() {
 
 export type Tone = 'plain' | 'accent' | 'danger' | 'warn' | 'quiet'
 const TONE: Record<Tone, string> = {
-  plain: 'bg-raised hover:bg-rail text-white',
-  accent: 'bg-amber hover:bg-amber-deep text-white',
-  danger: 'bg-crimson hover:bg-crimson/80 text-white',
-  warn: 'bg-gold/90 hover:bg-gold text-baize',
-  quiet: 'bg-baize border border-rail text-slate hover:text-white',
+  plain: 'bg-muted hover:bg-accent text-foreground',
+  accent: 'bg-primary hover:bg-primary/90 text-white',
+  danger: 'bg-destructive hover:bg-destructive/80 text-white',
+  warn: 'bg-warning/90 hover:bg-warning text-white',
+  quiet: 'bg-muted border border-border text-muted-foreground hover:text-foreground',
 }
 
 /** A big tap target. */
@@ -138,5 +138,5 @@ export function Pad({
 }
 
 export function Prompt({ children }: { children: ReactNode }) {
-  return <p className="text-sm text-gold text-center">{children}</p>
+  return <p className="text-sm text-warning text-center">{children}</p>
 }

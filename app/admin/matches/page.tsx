@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { format } from 'date-fns'
+import { Pencil, Trash2, X } from 'lucide-react'
 import { SPORTS, ALL_SPORTS, SPORT_MARKETS, PLAYER_PICKER_MARKETS, SportType, hasFantasy } from '@/lib/sports'
 import StatEntry from '@/components/admin/StatEntry'
 import type { FantasySport } from '@/lib/fantasy/scoring'
@@ -317,26 +318,26 @@ export default function AdminMatchesPage() {
     else setMsg(d.error ?? 'Error voiding bet')
   }
 
-  if (loading) return <div className="text-slate py-10 text-center">Loading...</div>
+  if (loading) return <div className="text-muted-foreground py-10 text-center">Loading...</div>
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-white">Matches &amp; Markets</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Matches &amp; Markets</h1>
         <button
           onClick={() => setShowCreateMatch(!showCreateMatch)}
-          className="px-4 py-2 bg-amber hover:bg-amber-deep text-white rounded-lg text-sm font-medium transition-colors"
+          className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg text-sm font-medium transition-colors"
         >
           + New Match
         </button>
       </div>
 
-      {msg && <div className="bg-raised border border-rail rounded-lg px-4 py-2 text-sm text-slate">{msg}</div>}
+      {msg && <div className="bg-muted border border-border rounded-lg px-4 py-2 text-sm text-muted-foreground">{msg}</div>}
 
       {/* Create Match Form */}
       {showCreateMatch && (
-        <form onSubmit={createMatch} className="bg-table border border-rail rounded-xl p-5 space-y-3">
-          <h2 className="font-semibold text-white">New Match</h2>
+        <form onSubmit={createMatch} className="bg-card border border-border rounded-xl shadow-card p-5 space-y-3">
+          <h2 className="font-semibold text-foreground">New Match</h2>
 
           <select
             value={mForm.sport}
@@ -345,10 +346,10 @@ export default function AdminMatchesPage() {
               setMForm({ ...mForm, sport, team_a: '', team_b: '' })
               fetchSportTeams(sport)
             }}
-            className="w-full px-3 py-2 bg-raised border border-rail rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber"
+            className="w-full px-3 py-2 bg-background border border-input shadow-sm rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring"
           >
             {ALL_SPORTS.map(s => (
-              <option key={s} value={s}>{SPORTS[s].emoji} {SPORTS[s].label}</option>
+              <option key={s} value={s}>{SPORTS[s].label}</option>
             ))}
           </select>
 
@@ -357,7 +358,7 @@ export default function AdminMatchesPage() {
               required
               value={mForm.team_a}
               onChange={e => setMForm({ ...mForm, team_a: e.target.value })}
-              className="px-3 py-2 bg-raised border border-rail rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber"
+              className="px-3 py-2 bg-background border border-input shadow-sm rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring"
             >
               <option value="">Team A</option>
               {sportTeams.filter(t => t.name !== mForm.team_b).map(t => (
@@ -368,7 +369,7 @@ export default function AdminMatchesPage() {
               required
               value={mForm.team_b}
               onChange={e => setMForm({ ...mForm, team_b: e.target.value })}
-              className="px-3 py-2 bg-raised border border-rail rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber"
+              className="px-3 py-2 bg-background border border-input shadow-sm rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring"
             >
               <option value="">Team B</option>
               {sportTeams.filter(t => t.name !== mForm.team_a).map(t => (
@@ -378,9 +379,9 @@ export default function AdminMatchesPage() {
           </div>
 
           {sportTeams.length === 0 && (
-            <p className="text-xs text-crimson-light">
+            <p className="text-xs text-destructive">
               No {SPORTS[mForm.sport].label} teams registered yet.{' '}
-              <a href="/admin/teams" className="underline text-amber">Add teams first →</a>
+              <a href="/admin/teams" className="underline text-primary">Add teams first →</a>
             </p>
           )}
 
@@ -389,17 +390,17 @@ export default function AdminMatchesPage() {
             type="datetime-local"
             value={mForm.match_date}
             onChange={e => setMForm({ ...mForm, match_date: e.target.value })}
-            className="w-full px-3 py-2 bg-raised border border-rail rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber"
+            className="w-full px-3 py-2 bg-background border border-input shadow-sm rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring"
           />
           <input
             placeholder="Venue (optional)"
             value={mForm.venue}
             onChange={e => setMForm({ ...mForm, venue: e.target.value })}
-            className="w-full px-3 py-2 bg-raised border border-rail rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber"
+            className="w-full px-3 py-2 bg-background border border-input shadow-sm rounded-lg text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring"
           />
           <div className="flex gap-2">
-            <button type="submit" className="px-4 py-2 bg-amber hover:bg-amber-deep text-white rounded-lg text-sm font-medium">Create</button>
-            <button type="button" onClick={() => setShowCreateMatch(false)} className="px-4 py-2 bg-raised text-slate rounded-lg text-sm">Cancel</button>
+            <button type="submit" className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg text-sm font-medium">Create</button>
+            <button type="button" onClick={() => setShowCreateMatch(false)} className="px-4 py-2 bg-muted text-muted-foreground rounded-lg text-sm">Cancel</button>
           </div>
         </form>
       )}
@@ -409,52 +410,52 @@ export default function AdminMatchesPage() {
         {matches.map((match) => {
           const sportMarkets = SPORT_MARKETS[match.sport] ?? SPORT_MARKETS.cricket
           return (
-            <div key={match.id} className="bg-table border border-rail rounded-xl p-5 space-y-4">
+            <div key={match.id} className="bg-card border border-border rounded-xl shadow-card p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-slate mb-0.5">{SPORTS[match.sport]?.emoji} {SPORTS[match.sport]?.label}</p>
-                  <h2 className="font-bold text-white">{match.team_a} vs {match.team_b}</h2>
-                  <p className="text-xs text-slate">
+                  <p className="text-xs text-muted-foreground mb-0.5">{SPORTS[match.sport]?.label}</p>
+                  <h2 className="font-bold text-foreground">{match.team_a} vs {match.team_b}</h2>
+                  <p className="text-xs text-muted-foreground">
                     {format(new Date(match.match_date), 'dd MMM yyyy, h:mm a')} · {match.venue ?? 'TBD'}
                   </p>
                   {records[match.id]?.state && (
                     <p className="text-xs mt-1">
-                      <span className="text-slate">Referee: </span>
-                      <span className="text-white font-semibold tabular-nums">
+                      <span className="text-muted-foreground">Referee: </span>
+                      <span className="text-foreground font-semibold tabular-nums">
                         {records[match.id].state.score.a || '–'} – {records[match.id].state.score.b || '–'}
                       </span>
-                      <span className={records[match.id].ended_at ? 'text-amber' : 'text-crimson-light'}>
+                      <span className={records[match.id].ended_at ? 'text-primary' : 'text-destructive'}>
                         {' · '}{records[match.id].state.result ?? records[match.id].state.status}
                         {records[match.id].ended_at ? ' (final)' : ' (live)'}
                       </span>
-                      {' · '}<a href={`/umpire/${match.id}`} className="text-slate underline">open record</a>
+                      {' · '}<a href={`/umpire/${match.id}`} className="text-muted-foreground underline">open record</a>
                     </p>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`text-xs px-2 py-0.5 rounded-full ${
-                    match.status === 'live'      ? 'bg-crimson text-white' :
-                    match.status === 'upcoming'  ? 'bg-royal text-white' :
-                                                   'bg-rail text-slate'
+                    match.status === 'live'      ? 'bg-destructive text-white' :
+                    match.status === 'upcoming'  ? 'bg-info text-white' :
+                                                   'bg-accent text-muted-foreground'
                   }`}>{match.status}</span>
-                  <button onClick={() => openMarketForm(match)} className="px-3 py-1 bg-raised hover:bg-rail text-slate rounded text-xs">
+                  <button onClick={() => openMarketForm(match)} className="px-3 py-1 bg-muted hover:bg-accent text-muted-foreground rounded text-xs">
                     + Market
                   </button>
-                  <button onClick={() => deleteMatch(match.id, `${match.team_a} vs ${match.team_b}`)} className="px-3 py-1 bg-crimson/10 hover:bg-crimson/20 text-crimson-light rounded text-xs">
-                    🗑 Delete
+                  <button onClick={() => deleteMatch(match.id, `${match.team_a} vs ${match.team_b}`)} className="px-3 py-1 bg-destructive/10 hover:bg-destructive/20 text-destructive rounded text-xs">
+                    <Trash2 className="inline h-3.5 w-3.5 -mt-0.5" /> Delete
                   </button>
                 </div>
               </div>
 
               {/* Create Market Form */}
               {showCreateMarket === match.id && (
-                <form onSubmit={(e) => createMarket(match.id, e)} className="bg-baize border border-rail rounded-lg p-4 space-y-3">
-                  <h3 className="text-sm font-semibold text-white">New Market</h3>
+                <form onSubmit={(e) => createMarket(match.id, e)} className="bg-muted border border-border rounded-lg p-4 space-y-3">
+                  <h3 className="text-sm font-semibold text-foreground">New Market</h3>
 
                   <select
                     value={mkForm.market_type}
                     onChange={e => handleMarketTypeChange(e.target.value, match)}
-                    className="w-full px-3 py-2 bg-raised border border-rail rounded text-white text-sm"
+                    className="w-full px-3 py-2 bg-muted border border-border rounded text-foreground text-sm"
                   >
                     {sportMarkets.map(o => (
                       <option key={o.value} value={o.value}>{o.label}</option>
@@ -467,11 +468,11 @@ export default function AdminMatchesPage() {
                         const players = teamPlayers[teamName] ?? []
                         return (
                           <div key={teamName}>
-                            <p className="text-xs font-semibold text-amber mb-1">{teamName}</p>
+                            <p className="text-xs font-semibold text-primary mb-1">{teamName}</p>
                             <div className="grid grid-cols-2 gap-1">
-                              {players.length === 0 && <p className="text-xs text-slate col-span-2">No players registered</p>}
+                              {players.length === 0 && <p className="text-xs text-muted-foreground col-span-2">No players registered</p>}
                               {players.map(player => (
-                                <label key={player} className="flex items-center gap-2 cursor-pointer px-2 py-1 bg-raised rounded hover:bg-rail">
+                                <label key={player} className="flex items-center gap-2 cursor-pointer px-2 py-1 bg-muted rounded hover:bg-accent">
                                   <input
                                     type="checkbox"
                                     checked={checkedPlayers[player] ?? true}
@@ -484,9 +485,9 @@ export default function AdminMatchesPage() {
                                       ]
                                       setMkForm(f => ({ ...f, options: allPlayers.filter(p => updated[p] ?? true).join('\n') }))
                                     }}
-                                    className="accent-amber"
+                                    className="accent-primary"
                                   />
-                                  <span className="text-xs text-white">{player}</span>
+                                  <span className="text-xs text-foreground">{player}</span>
                                 </label>
                               ))}
                             </div>
@@ -497,7 +498,7 @@ export default function AdminMatchesPage() {
                   ) : mkForm.market_type === 'winner' ? (
                     <div className="flex gap-2">
                       {[match.team_a, match.team_b].map(t => (
-                        <div key={t} className="flex-1 px-3 py-2 bg-raised border border-rail rounded text-white text-sm text-center font-medium">{t}</div>
+                        <div key={t} className="flex-1 px-3 py-2 bg-muted border border-border rounded text-foreground text-sm text-center font-medium">{t}</div>
                       ))}
                     </div>
                   ) : mkForm.market_type === 'custom' ? (
@@ -507,23 +508,23 @@ export default function AdminMatchesPage() {
                         placeholder="Market title (e.g. Top Points Scorer)"
                         value={mkForm.customTitle}
                         onChange={e => setMkForm({ ...mkForm, customTitle: e.target.value })}
-                        className="w-full px-3 py-2 bg-raised border border-rail rounded text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber"
+                        className="w-full px-3 py-2 bg-background border border-input shadow-sm rounded text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring"
                       />
                       {[match.team_a, match.team_b].map(teamName => {
                         const players = teamPlayers[teamName] ?? []
                         return (
                           <div key={teamName}>
-                            <p className="text-xs font-semibold text-amber mb-1">{teamName}</p>
+                            <p className="text-xs font-semibold text-primary mb-1">{teamName}</p>
                             <div className="grid grid-cols-2 gap-1">
                               {players.map(player => (
-                                <label key={player} className="flex items-center gap-2 cursor-pointer px-2 py-1 bg-raised rounded hover:bg-rail">
+                                <label key={player} className="flex items-center gap-2 cursor-pointer px-2 py-1 bg-muted rounded hover:bg-accent">
                                   <input
                                     type="checkbox"
                                     checked={customCheckedPlayers[player] ?? false}
                                     onChange={e => setCustomCheckedPlayers(prev => ({ ...prev, [player]: e.target.checked }))}
-                                    className="accent-amber"
+                                    className="accent-primary"
                                   />
-                                  <span className="text-xs text-white">{player}</span>
+                                  <span className="text-xs text-foreground">{player}</span>
                                 </label>
                               ))}
                             </div>
@@ -535,7 +536,7 @@ export default function AdminMatchesPage() {
                         value={customExtraOptions}
                         onChange={e => setCustomExtraOptions(e.target.value)}
                         rows={3}
-                        className="w-full px-3 py-2 bg-raised border border-rail rounded text-white text-sm font-mono"
+                        className="w-full px-3 py-2 bg-muted border border-border rounded text-foreground text-sm font-mono"
                       />
                     </div>
                   ) : (
@@ -545,21 +546,21 @@ export default function AdminMatchesPage() {
                       value={mkForm.options}
                       onChange={e => setMkForm({ ...mkForm, options: e.target.value })}
                       rows={4}
-                      className="w-full px-3 py-2 bg-raised border border-rail rounded text-white text-sm font-mono"
+                      className="w-full px-3 py-2 bg-muted border border-border rounded text-foreground text-sm font-mono"
                     />
                   )}
 
                   <div className="flex items-center gap-2">
-                    <label className="text-xs text-slate">House edge %</label>
+                    <label className="text-xs text-muted-foreground">House edge %</label>
                     <input
                       type="number" value={mkForm.house_edge_pct} min="0" max="20"
                       onChange={e => setMkForm({ ...mkForm, house_edge_pct: e.target.value })}
-                      className="w-20 px-2 py-1 bg-raised border border-rail rounded text-white text-sm"
+                      className="w-20 px-2 py-1 bg-muted border border-border rounded text-foreground text-sm"
                     />
                   </div>
                   <div className="flex gap-2">
-                    <button type="submit" className="px-3 py-1.5 bg-amber hover:bg-amber-deep text-white rounded text-sm">Create</button>
-                    <button type="button" onClick={() => setShowCreateMarket(null)} className="px-3 py-1.5 bg-raised text-slate rounded text-sm">Cancel</button>
+                    <button type="submit" className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-white rounded text-sm">Create</button>
+                    <button type="button" onClick={() => setShowCreateMarket(null)} className="px-3 py-1.5 bg-muted text-muted-foreground rounded text-sm">Cancel</button>
                   </div>
                 </form>
               )}
@@ -568,13 +569,13 @@ export default function AdminMatchesPage() {
               {match.markets?.length > 0 && (
                 <div className="space-y-3">
                   {match.markets.map(market => (
-                    <div key={market.id} className="bg-baize border border-rail rounded-lg p-4">
+                    <div key={market.id} className="bg-muted border border-border rounded-lg p-4">
                       <div
                         className="flex items-center justify-between cursor-pointer select-none"
                         onClick={() => toggleMarketExpand(market.id)}
                       >
                         <div className="flex items-center gap-2 flex-1 min-w-0">
-                          <span className="text-slate text-xs">{expandedMarkets.has(market.id) ? '▾' : '▸'}</span>
+                          <span className="text-muted-foreground text-xs">{expandedMarkets.has(market.id) ? '▾' : '▸'}</span>
                           {editingTitleId === market.id ? (
                             <div className="flex items-center gap-1 flex-1" onClick={e => e.stopPropagation()}>
                               <input
@@ -582,21 +583,21 @@ export default function AdminMatchesPage() {
                                 value={editingTitleValue}
                                 onChange={e => setEditingTitleValue(e.target.value)}
                                 onKeyDown={e => { if (e.key === 'Enter') saveMarketTitle(market.id); if (e.key === 'Escape') setEditingTitleId(null) }}
-                                className="flex-1 px-2 py-0.5 bg-raised border border-rail rounded text-white text-sm focus:outline-none focus:ring-1 focus:ring-amber"
+                                className="flex-1 px-2 py-0.5 bg-background border border-input shadow-sm rounded text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring/30 focus:border-ring"
                               />
-                              <button onClick={() => saveMarketTitle(market.id)} className="text-xs px-2 py-0.5 bg-amber hover:bg-amber-deep text-white rounded">Save</button>
-                              <button onClick={() => setEditingTitleId(null)} className="text-xs px-2 py-0.5 bg-raised text-slate rounded">✕</button>
+                              <button onClick={() => saveMarketTitle(market.id)} className="text-xs px-2 py-0.5 bg-primary hover:bg-primary/90 text-white rounded">Save</button>
+                              <button onClick={() => setEditingTitleId(null)} className="text-xs px-2 py-0.5 bg-muted text-muted-foreground rounded" aria-label="Cancel"><X className="h-3.5 w-3.5" /></button>
                             </div>
                           ) : (
                             <>
-                              <span className="text-sm font-medium text-white capitalize">
+                              <span className="text-sm font-medium text-foreground capitalize">
                                 {market.title || market.market_type.replace(/_/g, ' ')}
                               </span>
                               <button
                                 onClick={e => { e.stopPropagation(); setEditingTitleId(market.id); setEditingTitleValue(market.title || '') }}
-                                className="text-slate hover:text-slate text-xs"
-                              >✎</button>
-                              <span className="text-xs text-slate">
+                                className="text-muted-foreground hover:text-muted-foreground text-xs"
+                              ><Pencil className="h-3.5 w-3.5" /></button>
+                              <span className="text-xs text-muted-foreground">
                                 {market.bet_options?.length ?? 0} options · {formatCredits((market.bet_options ?? []).reduce((s, o) => s + Number(o.total_amount_bet), 0))} staked
                               </span>
                             </>
@@ -608,22 +609,22 @@ export default function AdminMatchesPage() {
                               onClick={() => toggleMarket(market.id, market.status)}
                               className={`px-3 py-1 rounded text-xs font-medium ${
                                 market.status === 'open'
-                                  ? 'bg-gold/20 text-gold hover:bg-gold/30'
-                                  : 'bg-amber/20 text-amber hover:bg-amber/30'
+                                  ? 'bg-warning/20 text-warning hover:bg-warning/30'
+                                  : 'bg-primary/20 text-primary hover:bg-primary/30'
                               }`}
                             >
                               {market.status === 'open' ? 'Close Betting' : 'Open Betting'}
                             </button>
                           )}
                           {market.status === 'settled' && (
-                            <span className="text-xs text-slate">Settled: {market.result}</span>
+                            <span className="text-xs text-muted-foreground">Settled: {market.result}</span>
                           )}
                           {market.status !== 'settled' && (
                             <button
                               onClick={() => deleteMarket(market.id, market.market_type.replace(/_/g, ' '))}
-                              className="px-2 py-1 bg-crimson/10 hover:bg-crimson/20 text-crimson-light rounded text-xs"
+                              className="px-2 py-1 bg-destructive/10 hover:bg-destructive/20 text-destructive rounded text-xs"
                             >
-                              🗑
+                              <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           )}
                         </div>
@@ -635,8 +636,8 @@ export default function AdminMatchesPage() {
                         const label = market.bet_options?.find(o => o.id === s.option_id)?.label
                         return (
                           <p className="text-xs mt-2 pl-5">
-                            {s.note && <span className="text-slate">{s.note}</span>}
-                            {label && <span className="text-amber"> · Suggested winner: <strong>{label}</strong> (confirm below)</span>}
+                            {s.note && <span className="text-muted-foreground">{s.note}</span>}
+                            {label && <span className="text-primary"> · Suggested winner: <strong>{label}</strong> (confirm below)</span>}
                           </p>
                         )
                       })()}
@@ -644,40 +645,40 @@ export default function AdminMatchesPage() {
                       {expandedMarkets.has(market.id) && (
                         <div className="space-y-2 mt-3">
                           {market.bet_options?.map(opt => (
-                            <div key={opt.id} className="bg-table border border-rail rounded p-3">
+                            <div key={opt.id} className="bg-card border border-border rounded p-3">
                               <div className="flex items-center justify-between mb-2">
                                 <div>
-                                  <p className="text-xs font-medium text-white">
+                                  <p className="text-xs font-medium text-foreground">
                                     {opt.label}
                                     {suggestionFor(match, market)?.option_id === opt.id && (
-                                      <span className="ml-2 px-1.5 py-0.5 rounded bg-amber/20 text-amber">suggested by the referee&apos;s record</span>
+                                      <span className="ml-2 px-1.5 py-0.5 rounded bg-primary/20 text-primary">suggested by the referee&apos;s record</span>
                                     )}
                                   </p>
-                                  <p className="text-xs text-slate">{formatCredits(Number(opt.total_amount_bet))} total</p>
+                                  <p className="text-xs text-muted-foreground">{formatCredits(Number(opt.total_amount_bet))} total</p>
                                 </div>
                                 {(market.status === 'closed' || market.status === 'open') && (
                                   <button
                                     onClick={() => { if (confirm(`Declare "${opt.label}" as winner?`)) settleMarket(market.id, opt.id) }}
-                                    className="text-xs px-2 py-1 bg-amber hover:bg-amber-deep text-white rounded"
+                                    className="text-xs px-2 py-1 bg-primary hover:bg-primary/90 text-white rounded"
                                   >
-                                    ✓ Winner
+                                    Mark winner
                                   </button>
                                 )}
                               </div>
                               {opt.bets && opt.bets.filter(b => b.status !== 'void').length > 0 && (
-                                <div className="space-y-1 mt-1 border-t border-rail pt-1">
+                                <div className="space-y-1 mt-1 border-t border-border pt-1">
                                   {opt.bets.filter(b => b.status !== 'void').map(bet => (
                                     <div key={bet.id} className="flex items-center justify-between text-xs">
-                                      <span className="text-slate">
+                                      <span className="text-muted-foreground">
                                         {bet.profiles?.display_name ?? bet.user_id.slice(0, 8)} — {formatCredits(Number(bet.amount))}
-                                        <span className={`ml-1 ${bet.status === 'won' ? 'text-amber' : bet.status === 'lost' ? 'text-crimson-light' : 'text-gold'}`}>
+                                        <span className={`ml-1 ${bet.status === 'won' ? 'text-primary' : bet.status === 'lost' ? 'text-destructive' : 'text-warning'}`}>
                                           ({bet.status})
                                         </span>
                                       </span>
                                       {bet.status === 'pending' && (
                                         <button
                                           onClick={() => voidBet(bet.id, Number(bet.amount))}
-                                          className="px-1.5 py-0.5 bg-crimson/10 hover:bg-crimson/20 text-crimson-light rounded ml-2"
+                                          className="px-1.5 py-0.5 bg-destructive/10 hover:bg-destructive/20 text-destructive rounded ml-2"
                                         >
                                           Void
                                         </button>
@@ -707,9 +708,9 @@ export default function AdminMatchesPage() {
                   && (contest.entrants < 4 || contest.all_scored)
 
                 return (
-                  <div className="bg-baize border border-rail rounded-lg p-4 space-y-3">
+                  <div className="bg-muted border border-border rounded-lg p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <h3 className="text-sm font-semibold text-white">🏆 Fantasy</h3>
+                      <h3 className="text-sm font-semibold text-foreground">Fantasy</h3>
 
                       {!contest ? (
                         <div className="flex items-center gap-2">
@@ -719,11 +720,11 @@ export default function AdminMatchesPage() {
                             placeholder="100"
                             value={feeInput[match.id] ?? ''}
                             onChange={e => setFeeInput({ ...feeInput, [match.id]: e.target.value })}
-                            className="w-20 px-2 py-1 bg-raised border border-rail rounded text-white text-xs"
+                            className="w-20 px-2 py-1 bg-muted border border-border rounded text-foreground text-xs"
                           />
                           <button
                             onClick={() => createContest(match.id)}
-                            className="px-3 py-1 bg-amber hover:bg-amber-deep text-white rounded text-xs font-medium"
+                            className="px-3 py-1 bg-primary hover:bg-primary/90 text-white rounded text-xs font-medium"
                           >
                             Create contest
                           </button>
@@ -732,7 +733,7 @@ export default function AdminMatchesPage() {
                         <div className="flex items-center gap-2 flex-wrap">
                           <button
                             onClick={() => setShowStats(showStats === match.id ? null : match.id)}
-                            className="px-3 py-1 bg-raised hover:bg-rail text-slate rounded text-xs"
+                            className="px-3 py-1 bg-muted hover:bg-accent text-muted-foreground rounded text-xs"
                           >
                             {showStats === match.id ? 'Hide stats' : 'Enter stats'}
                           </button>
@@ -747,8 +748,8 @@ export default function AdminMatchesPage() {
                             }
                             className={`px-3 py-1 rounded text-xs font-medium ${
                               canSettle
-                                ? 'bg-amber hover:bg-amber-deep text-white'
-                                : 'bg-rail text-slate cursor-not-allowed'
+                                ? 'bg-primary hover:bg-primary/90 text-white'
+                                : 'bg-accent text-muted-foreground cursor-not-allowed'
                             }`}
                           >
                             {contest.entrants < 4 && !done ? 'Void & refund' : 'Settle contest'}
@@ -756,9 +757,9 @@ export default function AdminMatchesPage() {
                           {contest.entrants === 0 && !done && (
                             <button
                               onClick={() => deleteContest(contest.id)}
-                              className="px-2 py-1 bg-crimson/10 hover:bg-crimson/20 text-crimson-light rounded text-xs"
+                              className="px-2 py-1 bg-destructive/10 hover:bg-destructive/20 text-destructive rounded text-xs"
                             >
-                              🗑
+                              <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           )}
                         </div>
@@ -766,21 +767,21 @@ export default function AdminMatchesPage() {
                     </div>
 
                     {contest && (
-                      <div className="flex items-center gap-4 text-xs text-slate flex-wrap">
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
                         <span>
                           Status <span className={`font-medium ${
-                            done ? 'text-slate' : locked ? 'text-gold' : 'text-amber'
+                            done ? 'text-muted-foreground' : locked ? 'text-warning' : 'text-primary'
                           }`}>{done ? contest.status : locked ? 'locked' : 'open'}</span>
                         </span>
-                        <span>Entry <span className="text-white">{formatCredits(contest.entry_fee)}</span></span>
-                        <span>Entrants <span className="text-white">{contest.entrants}</span></span>
-                        <span>Pool <span className="text-gold">{formatCredits(contest.prize_pool)}</span></span>
+                        <span>Entry <span className="text-foreground">{formatCredits(contest.entry_fee)}</span></span>
+                        <span>Entrants <span className="text-foreground">{contest.entrants}</span></span>
+                        <span>Pool <span className="text-warning">{formatCredits(contest.prize_pool)}</span></span>
                         <span>Locks {format(new Date(contest.locks_at), 'dd MMM, h:mm a')}</span>
                       </div>
                     )}
 
                     {contest && contest.entrants > 0 && !contest.all_scored && !done && (
-                      <p className="text-xs text-gold">
+                      <p className="text-xs text-warning">
                         Not every entry has points yet — save stats before settling.
                       </p>
                     )}
@@ -801,7 +802,7 @@ export default function AdminMatchesPage() {
         })}
 
         {matches.length === 0 && (
-          <p className="text-slate text-center py-10">No matches yet. Create one above.</p>
+          <p className="text-muted-foreground text-center py-10">No matches yet. Create one above.</p>
         )}
       </div>
     </div>

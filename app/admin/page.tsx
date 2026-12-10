@@ -32,24 +32,24 @@ export default async function AdminPage() {
   const houseEdgePct = totalStaked > 0 ? ((houseEdge / totalStaked) * 100).toFixed(1) : '0.0'
 
   const stats = [
-    { label: 'Total Matches',    value: matchCount ?? 0,          color: 'text-white' },
-    { label: 'Registered Users', value: userCount ?? 0,           color: 'text-white' },
-    { label: 'Pending Bets',     value: betCount ?? 0,            color: 'text-gold' },
-    { label: 'Open Markets',     value: openMarkets?.length ?? 0, color: 'text-amber' },
+    { label: 'Total Matches',    value: matchCount ?? 0,          color: 'text-foreground' },
+    { label: 'Registered Users', value: userCount ?? 0,           color: 'text-foreground' },
+    { label: 'Pending Bets',     value: betCount ?? 0,            color: 'text-warning' },
+    { label: 'Open Markets',     value: openMarkets?.length ?? 0, color: 'text-primary' },
   ]
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Admin Panel</h1>
-        <p className="text-slate text-sm mt-1">Manage matches, markets, and users</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Admin Panel</h1>
+        <p className="text-muted-foreground text-sm mt-1">Manage matches, markets, and users</p>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {stats.map((s) => (
-          <div key={s.label} className="bg-table border border-rail rounded-xl p-4">
-            <p className="text-xs text-slate mb-1">{s.label}</p>
-            <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
+          <div key={s.label} className="bg-card border border-border rounded-xl shadow-card p-4">
+            <p className="text-xs text-muted-foreground mb-1">{s.label}</p>
+            <p className={`text-2xl font-semibold tracking-tight ${s.color}`}>{s.value}</p>
           </div>
         ))}
       </div>
@@ -63,21 +63,21 @@ export default async function AdminPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Link href="/admin/matches" className="block bg-table border border-rail hover:border-amber/50 rounded-xl p-6 transition-colors">
+        <Link href="/admin/matches" className="block bg-card border border-border hover:border-primary/50 rounded-xl p-6 transition-colors">
           <h2 className="text-lg font-semibold mb-1">Matches &amp; Markets</h2>
-          <p className="text-slate text-sm">Create matches, open/close betting markets, declare results</p>
+          <p className="text-muted-foreground text-sm">Create matches, open/close betting markets, declare results</p>
         </Link>
-        <Link href="/admin/teams" className="block bg-table border border-rail hover:border-amber/50 rounded-xl p-6 transition-colors">
-          <h2 className="text-lg font-semibold mb-1">⚽ Teams</h2>
-          <p className="text-slate text-sm">Register teams per sport before creating matches</p>
+        <Link href="/admin/teams" className="block bg-card border border-border hover:border-primary/50 rounded-xl p-6 transition-colors">
+          <h2 className="text-lg font-semibold mb-1">Teams</h2>
+          <p className="text-muted-foreground text-sm">Register teams per sport before creating matches</p>
         </Link>
-        <Link href="/admin/users" className="block bg-table border border-rail hover:border-amber/50 rounded-xl p-6 transition-colors">
+        <Link href="/admin/users" className="block bg-card border border-border hover:border-primary/50 rounded-xl p-6 transition-colors">
           <h2 className="text-lg font-semibold mb-1">User Wallets</h2>
-          <p className="text-slate text-sm">Issue in-game credits to players</p>
+          <p className="text-muted-foreground text-sm">Issue in-game credits to players</p>
         </Link>
-        <Link href="/admin/ledger" className="block bg-table border border-rail hover:border-amber/50 rounded-xl p-6 transition-colors">
-          <h2 className="text-lg font-semibold mb-1">📒 Ledger</h2>
-          <p className="text-slate text-sm">View all bets by all users, per-user P&amp;L summary</p>
+        <Link href="/admin/ledger" className="block bg-card border border-border hover:border-primary/50 rounded-xl p-6 transition-colors">
+          <h2 className="text-lg font-semibold mb-1">Ledger</h2>
+          <p className="text-muted-foreground text-sm">View all bets by all users, per-user P&amp;L summary</p>
         </Link>
       </div>
     </div>

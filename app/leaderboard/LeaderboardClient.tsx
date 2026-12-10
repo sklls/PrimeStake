@@ -2,7 +2,12 @@
 
 import { useState, useEffect } from 'react'
 import { format } from 'date-fns'
-import { formatCredits } from '@/lib/credits'
+import { formatCredits, formatCreditsSigned } from '@/lib/credits'
+import { cn } from '@/lib/utils'
+import { Card } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
 type Match = {
   id: string
@@ -30,11 +35,28 @@ type MatchPlayer = {
   bets_won: number
 }
 
-const rankColor = (idx: number) =>
-  idx === 0 ? 'text-gold' : idx === 1 ? 'text-ink' : idx === 2 ? 'text-amber-600' : 'text-slate'
+function Rank({ idx }: { idx: number }) {
+  return (
+    <span
+      className={cn(
+        'inline-grid h-6 min-w-6 place-items-center rounded-md px-1.5 text-xs font-semibold tabular-nums',
+        idx < 3 ? 'bg-foreground text-background' : 'text-muted-foreground'
+      )}
+    >
+      {idx + 1}
+    </span>
+  )
+}
 
-const rankMedal = (idx: number) =>
-  idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`
+function WinLoss({ won, total }: { won: number; total: number }) {
+  return (
+    <span className="tabular-nums">
+      <span className="text-primary">{won}</span>
+      <span className="text-muted-foreground"> – </span>
+      <span className="text-destructive">{total - won}</span>
+    </span>
+  )
+}
 
 export default function LeaderboardClient({
   matches: initialMatches,
@@ -78,146 +100,112 @@ export default function LeaderboardClient({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white">Leaderboard</h1>
-        <p className="text-slate text-sm mt-1">Rankings across all matches</p>
-      </div>
-
-      <div className="flex gap-2 p-1 bg-table border border-rail rounded-xl w-fit">
-        <button
-          onClick={() => setTab('overall')}
-          className={`px-5 py-2 rounded-lg text-sm font-medium transition-all ${
-            tab === 'overall'
-              ? 'bg-amber text-white shadow'
-              : 'text-slate hover:text-white'
-          }`}
-        >
-          🏆 Overall
-        </button>
-        <button
-          onClick={() => setTab('match')}
-          className={`px-5 py-2 rounded-lg text-sm font-medium transition-all ${
-            tab === 'match'
-              ? 'bg-amber text-white shadow'
-              : 'text-slate hover:text-white'
-          }`}
-        >
-          🏏 By Match
-        </button>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Leaderboard</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {tab === 'overall' ? 'Ranked by total winnings across every match.' : 'Ranked by net profit on one match.'}
+          </p>
+        </div>
+        <Tabs value={tab} onValueChange={v => setTab(v as 'match' | 'overall')}>
+          <TabsList>
+            <TabsTrigger value="overall">Overall</TabsTrigger>
+            <TabsTrigger value="match">By match</TabsTrigger>
+          </TabsList>
+        </Tabs>
       </div>
 
       {tab === 'overall' && (
-        <div className="bg-table border border-rail rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-rail">
-            <h2 className="font-semibold text-white">Overall Rankings</h2>
-            <p className="text-xs text-slate mt-0.5">Ranked by total winnings across all matches</p>
-          </div>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-rail text-slate text-xs uppercase tracking-wide">
-                <th className="text-left px-5 py-3">Rank</th>
-                <th className="text-left px-5 py-3">Player</th>
-                <th className="text-right px-5 py-3">Winnings</th>
-                <th className="text-right px-5 py-3">W / L</th>
-                <th className="text-right px-5 py-3">Balance</th>
-              </tr>
-            </thead>
-            <tbody>
-              {overall.map((p, idx) => (
-                <tr key={p.id} className={`border-b border-rail/50 hover:bg-raised/30 transition-colors ${idx < 3 ? 'bg-raised/20' : ''}`}>
-                  <td className="px-5 py-3.5">
-                    <span className={`font-bold text-base ${rankColor(idx)}`}>{rankMedal(idx)}</span>
-                  </td>
-                  <td className="px-5 py-3.5 font-medium text-white">{p.display_name}</td>
-                  <td className="px-5 py-3.5 text-right font-semibold text-amber">
-                    {formatCredits(Number(p.total_winnings))}
-                  </td>
-                  <td className="px-5 py-3.5 text-right text-slate">
-                    <span className="text-amber">{p.bets_won}</span>
-                    <span className="text-slate"> / </span>
-                    <span className="text-crimson-light">{Number(p.total_bets) - Number(p.bets_won)}</span>
-                  </td>
-                  <td className="px-5 py-3.5 text-right text-slate">
-                    {formatCredits(Number(p.wallet_balance))}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {overall.length === 0 && (
-            <p className="text-center text-slate py-12">No bets placed yet.</p>
+        <Card className="overflow-hidden">
+          {overall.length === 0 ? (
+            <p className="py-12 text-center text-sm text-muted-foreground">No predictions placed yet.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="w-14 pl-5">Rank</TableHead>
+                  <TableHead>Player</TableHead>
+                  <TableHead className="text-right">Winnings</TableHead>
+                  <TableHead className="hidden text-right sm:table-cell">Won – lost</TableHead>
+                  <TableHead className="pr-5 text-right">Balance</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {overall.map((p, idx) => (
+                  <TableRow key={p.id}>
+                    <TableCell className="pl-5"><Rank idx={idx} /></TableCell>
+                    <TableCell className="font-medium">{p.display_name}</TableCell>
+                    <TableCell className="text-right font-semibold tabular-nums">{formatCredits(Number(p.total_winnings))}</TableCell>
+                    <TableCell className="hidden text-right sm:table-cell">
+                      <WinLoss won={Number(p.bets_won)} total={Number(p.total_bets)} />
+                    </TableCell>
+                    <TableCell className="pr-5 text-right text-muted-foreground tabular-nums">{formatCredits(Number(p.wallet_balance))}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           )}
-        </div>
+        </Card>
       )}
 
       {tab === 'match' && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           <select
             value={selectedMatchId}
             onChange={e => setSelectedMatchId(e.target.value)}
-            className="w-full bg-table border border-rail rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-amber transition-colors"
+            aria-label="Match"
+            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 sm:max-w-md"
           >
             {liveMatches.map(m => (
               <option key={m.id} value={m.id}>
-                {m.team_a} vs {m.team_b} — {format(new Date(m.match_date), 'dd MMM yyyy')}
-                {m.status === 'live' ? ' 🔴 LIVE' : m.status === 'completed' ? ' ✅' : ''}
+                {m.team_a} vs {m.team_b} · {format(new Date(m.match_date), 'd MMM yyyy')}
+                {m.status === 'live' ? ' · Live' : m.status === 'completed' ? ' · Final' : ''}
               </option>
             ))}
           </select>
 
-          <div className="bg-table border border-rail rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-rail">
-              <h2 className="font-semibold text-white">
-                {selectedMatch ? `${selectedMatch.team_a} vs ${selectedMatch.team_b}` : 'Match'} — Rankings
+          <Card className="overflow-hidden">
+            <div className="border-b px-5 py-3.5">
+              <h2 className="font-medium">
+                {selectedMatch ? `${selectedMatch.team_a} vs ${selectedMatch.team_b}` : 'Match'}
               </h2>
-              <p className="text-xs text-slate mt-0.5">Ranked by net P&amp;L (winnings minus staked)</p>
             </div>
 
             {loading ? (
-              <div className="text-center text-slate py-12">
-                <div className="animate-pulse">Loading...</div>
+              <div className="space-y-2 p-5">
+                {[0, 1, 2].map(i => <Skeleton key={i} className="h-8 w-full" />)}
               </div>
             ) : matchPlayers.length === 0 ? (
-              <p className="text-center text-slate py-12">No bets placed for this match yet.</p>
+              <p className="py-12 text-center text-sm text-muted-foreground">No predictions on this match yet.</p>
             ) : (
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-rail text-slate text-xs uppercase tracking-wide">
-                    <th className="text-left px-5 py-3">Rank</th>
-                    <th className="text-left px-5 py-3">Player</th>
-                    <th className="text-right px-5 py-3">Staked</th>
-                    <th className="text-right px-5 py-3">Winnings</th>
-                    <th className="text-right px-5 py-3">Net P&amp;L</th>
-                    <th className="text-right px-5 py-3">W / L</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="w-14 pl-5">Rank</TableHead>
+                    <TableHead>Player</TableHead>
+                    <TableHead className="hidden text-right sm:table-cell">Staked</TableHead>
+                    <TableHead className="hidden text-right sm:table-cell">Winnings</TableHead>
+                    <TableHead className="text-right">Net</TableHead>
+                    <TableHead className="pr-5 text-right">Won – lost</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {matchPlayers.map((p, idx) => (
-                    <tr key={p.display_name} className={`border-b border-rail/50 hover:bg-raised/30 transition-colors ${idx < 3 ? 'bg-raised/20' : ''}`}>
-                      <td className="px-5 py-3.5">
-                        <span className={`font-bold text-base ${rankColor(idx)}`}>{rankMedal(idx)}</span>
-                      </td>
-                      <td className="px-5 py-3.5 font-medium text-white">{p.display_name}</td>
-                      <td className="px-5 py-3.5 text-right text-slate">
-                        {formatCredits(Number(p.total_staked))}
-                      </td>
-                      <td className="px-5 py-3.5 text-right text-amber">
-                        {formatCredits(Number(p.total_winnings))}
-                      </td>
-                      <td className={`px-5 py-3.5 text-right font-semibold ${p.net_pl >= 0 ? 'text-amber' : 'text-crimson-light'}`}>
-                        {p.net_pl >= 0 ? '+' : ''}{formatCredits(Number(p.net_pl))}
-                      </td>
-                      <td className="px-5 py-3.5 text-right text-slate">
-                        <span className="text-amber">{p.bets_won}</span>
-                        <span className="text-slate"> / </span>
-                        <span className="text-crimson-light">{p.total_bets - p.bets_won}</span>
-                      </td>
-                    </tr>
+                    <TableRow key={p.display_name}>
+                      <TableCell className="pl-5"><Rank idx={idx} /></TableCell>
+                      <TableCell className="font-medium">{p.display_name}</TableCell>
+                      <TableCell className="hidden text-right text-muted-foreground tabular-nums sm:table-cell">{formatCredits(Number(p.total_staked))}</TableCell>
+                      <TableCell className="hidden text-right tabular-nums sm:table-cell">{formatCredits(Number(p.total_winnings))}</TableCell>
+                      <TableCell className={cn('text-right font-semibold tabular-nums', p.net_pl >= 0 ? 'text-primary' : 'text-destructive')}>
+                        {formatCreditsSigned(Number(p.net_pl))}
+                      </TableCell>
+                      <TableCell className="pr-5 text-right"><WinLoss won={p.bets_won} total={p.total_bets} /></TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             )}
-          </div>
+          </Card>
         </div>
       )}
     </div>

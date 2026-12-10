@@ -3,14 +3,15 @@ import { redirect } from 'next/navigation'
 import { format } from 'date-fns'
 import { formatCredits, formatCreditsSigned } from '@/lib/credits'
 import DataError from '@/components/ui/DataError'
+import { sentenceCase } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: 'text-gold bg-gold/10',
-  won:     'text-green-400 bg-green-400/10',
-  lost:    'text-crimson-light bg-crimson/10',
-  void:    'text-slate bg-slate/10',
+  pending: 'text-warning bg-warning/10',
+  won:     'text-success bg-success/10',
+  lost:    'text-destructive bg-destructive/10',
+  void:    'text-muted-foreground bg-muted',
 }
 
 export default async function LedgerPage() {
@@ -41,7 +42,7 @@ export default async function LedgerPage() {
     console.error('[admin/ledger] bets query failed:', betsErr)
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-white">Ledger</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Ledger</h1>
         <DataError what="the ledger" />
       </div>
     )
@@ -80,27 +81,27 @@ export default async function LedgerPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">📒 Ledger</h1>
-        <p className="text-slate text-sm mt-1">All bets placed across all users and matches</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Ledger</h1>
+        <p className="text-muted-foreground text-sm mt-1">All bets placed across all users and matches</p>
       </div>
 
       {/* Totals banner */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-table border border-rail rounded-xl p-4">
-          <p className="text-xs text-slate mb-1">Total Bets</p>
-          <p className="text-2xl font-bold text-white">{(bets ?? []).length}</p>
+        <div className="bg-card border border-border rounded-xl shadow-card p-4">
+          <p className="text-xs text-muted-foreground mb-1">Total Bets</p>
+          <p className="text-2xl font-semibold tracking-tight">{(bets ?? []).length}</p>
         </div>
-        <div className="bg-table border border-rail rounded-xl p-4">
-          <p className="text-xs text-slate mb-1">Total Staked</p>
-          <p className="text-2xl font-bold text-white">{formatCredits(totalStaked)}</p>
+        <div className="bg-card border border-border rounded-xl shadow-card p-4">
+          <p className="text-xs text-muted-foreground mb-1">Total Staked</p>
+          <p className="text-2xl font-semibold tracking-tight">{formatCredits(totalStaked)}</p>
         </div>
-        <div className="bg-table border border-rail rounded-xl p-4">
-          <p className="text-xs text-slate mb-1">Total Paid Out</p>
-          <p className="text-2xl font-bold text-green-400">{formatCredits(totalPaidOut)}</p>
+        <div className="bg-card border border-border rounded-xl shadow-card p-4">
+          <p className="text-xs text-muted-foreground mb-1">Total Paid Out</p>
+          <p className="text-2xl font-semibold tracking-tight text-success">{formatCredits(totalPaidOut)}</p>
         </div>
-        <div className="bg-table border border-rail rounded-xl p-4">
-          <p className="text-xs text-slate mb-1">House Edge</p>
-          <p className="text-2xl font-bold text-gold">{formatCredits(houseEdge)}</p>
+        <div className="bg-card border border-border rounded-xl shadow-card p-4">
+          <p className="text-xs text-muted-foreground mb-1">House Edge</p>
+          <p className="text-2xl font-semibold tracking-tight text-warning">{formatCredits(houseEdge)}</p>
         </div>
       </div>
 
@@ -110,7 +111,7 @@ export default async function LedgerPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-xs text-slate border-b border-rail">
+              <tr className="text-xs text-muted-foreground border-b border-border">
                 <th className="text-left py-2 pr-4">User</th>
                 <th className="text-right py-2 pr-4">Staked</th>
                 <th className="text-right py-2 pr-4">Paid Out</th>
@@ -124,16 +125,16 @@ export default async function LedgerPage() {
               {userSummaries.map((u) => {
                 const net = u.totalPayout - u.totalStaked
                 return (
-                  <tr key={u.name} className="border-b border-rail/50 hover:bg-table/50">
-                    <td className="py-2 pr-4 font-medium text-white">{u.name}</td>
-                    <td className="py-2 pr-4 text-right text-ink">{formatCredits(u.totalStaked)}</td>
-                    <td className="py-2 pr-4 text-right text-green-400">{formatCredits(u.totalPayout)}</td>
-                    <td className={`py-2 pr-4 text-right font-semibold ${net >= 0 ? 'text-green-400' : 'text-crimson-light'}`}>
+                  <tr key={u.name} className="border-b border-border/50 hover:bg-card/50">
+                    <td className="py-2 pr-4 font-medium text-foreground">{u.name}</td>
+                    <td className="py-2 pr-4 text-right text-foreground">{formatCredits(u.totalStaked)}</td>
+                    <td className="py-2 pr-4 text-right text-success">{formatCredits(u.totalPayout)}</td>
+                    <td className={`py-2 pr-4 text-right font-semibold ${net >= 0 ? 'text-success' : 'text-destructive'}`}>
                       {formatCreditsSigned(net)}
                     </td>
-                    <td className="py-2 pr-4 text-right text-green-400">{u.won}</td>
-                    <td className="py-2 pr-4 text-right text-crimson-light">{u.lost}</td>
-                    <td className="py-2 text-right text-gold">{u.pending}</td>
+                    <td className="py-2 pr-4 text-right text-success">{u.won}</td>
+                    <td className="py-2 pr-4 text-right text-destructive">{u.lost}</td>
+                    <td className="py-2 text-right text-warning">{u.pending}</td>
                   </tr>
                 )
               })}
@@ -147,46 +148,46 @@ export default async function LedgerPage() {
         <h2 className="text-lg font-semibold mb-3">All Bets (newest first)</h2>
         <div className="space-y-1">
           {(bets ?? []).length === 0 && (
-            <p className="text-slate text-sm">No bets placed yet.</p>
+            <p className="text-muted-foreground text-sm">No bets placed yet.</p>
           )}
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
           {(bets ?? []).map((bet: any) => (
             <div
               key={bet.id}
-              className="flex flex-wrap items-center justify-between gap-2 bg-table border border-rail rounded-lg px-4 py-3"
+              className="flex flex-wrap items-center justify-between gap-2 bg-card border border-border rounded-lg px-4 py-3"
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-medium text-white">
+                  <span className="text-sm font-medium text-foreground">
                     {bet.profiles?.display_name ?? '—'}
                   </span>
-                  <span className="text-xs text-slate">→</span>
-                  <span className="text-xs text-ink">
+                  <span className="text-xs text-muted-foreground">→</span>
+                  <span className="text-xs text-foreground">
                     {bet.markets?.matches?.team_a} vs {bet.markets?.matches?.team_b}
                   </span>
-                  <span className="text-xs text-slate">·</span>
-                  <span className="text-xs text-slate capitalize">
+                  <span className="text-xs text-muted-foreground">·</span>
+                  <span className="text-xs text-muted-foreground capitalize">
                     {bet.markets?.market_type === 'custom' && bet.markets?.title ? bet.markets.title : bet.markets?.market_type?.replace('_', ' ')}
                   </span>
-                  <span className="text-xs text-slate">·</span>
-                  <span className="text-xs font-medium text-blue-300">{bet.bet_options?.label}</span>
+                  <span className="text-xs text-muted-foreground">·</span>
+                  <span className="text-xs font-medium text-info">{bet.bet_options?.label}</span>
                 </div>
-                <p className="text-xs text-slate mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {format(new Date(bet.placed_at), 'dd MMM yyyy, h:mm a')}
                   {bet.settled_at && ` · settled ${format(new Date(bet.settled_at), 'dd MMM, h:mm a')}`}
                 </p>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-sm text-white">
+                <p className="text-sm text-foreground">
                   {formatCredits(Number(bet.amount))}
-                  <span className="text-xs text-slate ml-1">
+                  <span className="text-xs text-muted-foreground ml-1">
                     {bet.odds_at_placement == null ? 'pari-mutuel' : `@ ${Number(bet.odds_at_placement).toFixed(2)}x`}
                   </span>
                 </p>
-                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${STATUS_COLORS[bet.status] ?? 'text-slate'}`}>
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${STATUS_COLORS[bet.status] ?? 'text-muted-foreground'}`}>
                   {bet.status === 'won'
                     ? formatCreditsSigned(Number(bet.payout))
-                    : bet.status.toUpperCase()}
+                    : sentenceCase(bet.status)}
                 </span>
               </div>
             </div>

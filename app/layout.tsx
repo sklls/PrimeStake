@@ -1,18 +1,19 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 import Navbar from '@/components/ui/Navbar'
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
+const geistSans = localFont({ src: './fonts/GeistVF.woff', variable: '--font-geist-sans', weight: '100 900' })
+const geistMono = localFont({ src: './fonts/GeistMonoVF.woff', variable: '--font-geist-mono', weight: '100 900' })
 
 export const metadata: Metadata = {
-  title: 'PrimeStake — Luck is for the Unprepared',
-  description: 'Pool-based prediction on every sport — live odds, one place. Luck is for the Unprepared.',
+  title: 'PrimeStake',
+  description: 'Pool-based predictions on live sport. Pick an outcome, watch the odds move, share the pool.',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <head>
         <script
           async
@@ -20,9 +21,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           crossOrigin="anonymous"
         />
       </head>
-      <body className={`${inter.className} bg-baize text-ink min-h-screen`}>
+      <body className="min-h-screen bg-background font-sans text-foreground">
         <Navbar />
-        <main className="max-w-5xl mx-auto px-4 py-6">{children}</main>
+        <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
       </body>
     </html>
   )

@@ -32,37 +32,37 @@ export default function ContestLeaderboard({ contestId }: { contestId: string })
     return () => { live = false }
   }, [contestId])
 
-  if (error) return <p className="text-sm text-crimson-light">{error}</p>
-  if (!data) return <p className="text-sm text-slate">Loading standings…</p>
+  if (error) return <p className="text-sm text-destructive">{error}</p>
+  if (!data) return <p className="text-sm text-muted-foreground">Loading standings…</p>
 
   return (
     <div className="space-y-4">
-      <div className="bg-table border border-rail rounded-xl p-4 grid grid-cols-3 gap-2 text-center">
+      <div className="bg-card border border-border rounded-xl shadow-card p-4 grid grid-cols-3 gap-2 text-center">
         <div>
-          <p className="text-xs text-slate">Entrants</p>
-          <p className="text-sm font-semibold text-white">{data.entrants}</p>
+          <p className="text-xs text-muted-foreground">Entrants</p>
+          <p className="text-sm font-semibold text-foreground">{data.entrants}</p>
         </div>
         <div>
-          <p className="text-xs text-slate">Entry</p>
-          <p className="text-sm font-semibold text-white">{formatCredits(data.entry_fee)}</p>
+          <p className="text-xs text-muted-foreground">Entry</p>
+          <p className="text-sm font-semibold text-foreground">{formatCredits(data.entry_fee)}</p>
         </div>
         <div>
-          <p className="text-xs text-slate">Prize pool</p>
-          <p className="text-sm font-semibold text-gold">{formatCredits(data.prize_pool)}</p>
+          <p className="text-xs text-muted-foreground">Prize pool</p>
+          <p className="text-sm font-semibold text-foreground">{formatCredits(data.prize_pool)}</p>
         </div>
       </div>
 
       {data.status === 'open' ? (
-        <div className="bg-table border border-rail rounded-xl p-6 text-center">
-          <p className="text-sm text-slate">Standings appear once the contest locks.</p>
+        <div className="bg-card border border-border rounded-xl shadow-card p-6 text-center">
+          <p className="text-sm text-muted-foreground">Standings appear once the contest locks.</p>
         </div>
       ) : data.entries.length === 0 ? (
-        <div className="bg-table border border-rail rounded-xl p-6 text-center">
-          <p className="text-sm text-slate">Nobody entered this contest.</p>
+        <div className="bg-card border border-border rounded-xl shadow-card p-6 text-center">
+          <p className="text-sm text-muted-foreground">Nobody entered this contest.</p>
         </div>
       ) : (
-        <div className="bg-table border border-rail rounded-xl overflow-hidden">
-          <div className="grid grid-cols-[3rem_1fr_5rem_6rem] gap-2 px-4 py-3 border-b border-rail text-xs text-slate">
+        <div className="bg-card border border-border rounded-xl shadow-card overflow-hidden">
+          <div className="grid grid-cols-[3rem_1fr_5rem_6rem] gap-2 px-4 py-3 border-b border-border text-xs text-muted-foreground">
             <span>Rank</span>
             <span>Player</span>
             <span className="text-right">Points</span>
@@ -72,19 +72,19 @@ export default function ContestLeaderboard({ contestId }: { contestId: string })
             {data.entries.map((r, i) => (
               <li
                 key={i}
-                className={`grid grid-cols-[3rem_1fr_5rem_6rem] gap-2 px-4 py-3 border-b border-rail last:border-b-0 items-center ${
-                  r.is_you ? 'border-l-2 border-l-amber bg-amber/10' : ''
+                className={`grid grid-cols-[3rem_1fr_5rem_6rem] gap-2 px-4 py-3 border-b border-border last:border-b-0 items-center ${
+                  r.is_you ? 'bg-primary/5 shadow-[inset_2px_0_0_hsl(var(--primary))]' : ''
                 }`}
               >
-                <span className="text-sm font-semibold text-white">{r.rank ?? '—'}</span>
-                <span className="text-sm text-white truncate">
+                <span className="text-sm font-semibold text-foreground">{r.rank ?? '—'}</span>
+                <span className="text-sm text-foreground truncate">
                   {r.display_name}
-                  {r.is_you && <span className="text-amber text-xs ml-2">you</span>}
+                  {r.is_you && <span className="text-primary text-xs ml-2">you</span>}
                 </span>
-                <span className="text-sm text-right text-white">
+                <span className="text-sm text-right text-foreground">
                   {r.total_points === null ? '—' : r.total_points}
                 </span>
-                <span className={`text-sm text-right font-semibold ${r.payout ? 'text-gold' : 'text-slate'}`}>
+                <span className={`text-sm text-right font-semibold ${r.payout ? 'text-primary' : 'text-muted-foreground'}`}>
                   {r.payout ? formatCredits(r.payout) : '—'}
                 </span>
               </li>

@@ -1,22 +1,20 @@
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import { format } from 'date-fns'
+import Link from 'next/link'
 import { formatCredits, formatCreditsSigned } from '@/lib/credits'
+import { sentenceCase } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
+import { Card } from '@/components/ui/card'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
 export const dynamic = 'force-dynamic'
 
-const BET_STATUS_COLORS: Record<string, string> = {
-  pending: 'text-gold',
-  won: 'text-amber',
-  lost: 'text-crimson-light',
-  void: 'text-slate',
-}
-
 const TX_COLORS: Record<string, string> = {
-  bet: 'text-crimson-light',
-  win: 'text-amber',
-  topup: 'text-slate',
-  refund: 'text-gold',
+  bet: 'text-destructive',
+  win: 'text-primary',
+  topup: 'text-foreground',
+  refund: 'text-warning',
 }
 
 export default async function DashboardPage() {
@@ -58,103 +56,130 @@ export default async function DashboardPage() {
   const netProfit = totalPayouts - totalStaked
   const roi = totalStaked > 0 ? ((netProfit / totalStaked) * 100).toFixed(1) : null
 
+  const pending = (bets ?? []).filter((b: { status: string }) => b.status === 'pending')
+  const atStake = pending.reduce((s: number, b: { amount: number }) => s + Number(b.amount), 0)
+
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">My Dashboard</h1>
-        <p className="text-slate text-sm mt-1">{profile?.display_name}</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Portfolio</h1>
+        {profile?.display_name && <p className="mt-1 text-sm text-muted-foreground">{profile.display_name}</p>}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-table border border-rail rounded-xl p-4">
-          <p className="text-xs text-slate mb-1">Balance</p>
-          <p className="text-xl font-bold text-amber">{formatCredits(Number(profile?.wallet_balance ?? 0))}</p>
-        </div>
-        <div className="bg-table border border-rail rounded-xl p-4">
-          <p className="text-xs text-slate mb-1">Bets</p>
-          <p className="text-xl font-bold text-white">{totalWon} / {settledBets.length}</p>
-          <p className="text-xs text-slate mt-0.5">won · settled{totalBets > settledBets.length ? ` · ${totalBets - settledBets.length} pending` : ''}</p>
-        </div>
-        <div className="bg-table border border-rail rounded-xl p-4">
-          <p className="text-xs text-slate mb-1">Win Rate</p>
-          <p className={`text-xl font-bold ${winRate !== null && parseInt(winRate) >= 50 ? 'text-amber' : 'text-crimson-light'}`}>
-            {winRate !== null ? `${winRate}%` : '—'}
-          </p>
-          {winRate !== null && <p className="text-xs text-slate mt-0.5">of settled bets</p>}
-        </div>
-        <div className="bg-table border border-rail rounded-xl p-4">
-          <p className="text-xs text-slate mb-1">Net Profit</p>
-          <p className={`text-xl font-bold ${netProfit >= 0 ? 'text-amber' : 'text-crimson-light'}`}>
-            {formatCreditsSigned(netProfit)}
-          </p>
-          {roi !== null && <p className="text-xs text-slate mt-0.5">ROI: {roi}%</p>}
-        </div>
-      </div>
+      <Card className="grid grid-cols-2 gap-px overflow-hidden bg-border sm:grid-cols-4">
+        <Stat label="Balance" value={formatCredits(Number(profile?.wallet_balance ?? 0))} sub={atStake > 0 ? `${formatCredits(atStake)} in open positions` : undefined} />
+        <Stat
+          label="Net profit"
+          value={formatCreditsSigned(netProfit)}
+          tone={settledBets.length === 0 ? undefined : netProfit >= 0 ? 'up' : 'down'}
+          sub={roi !== null ? `${roi}% return on stake` : undefined}
+        />
+        <Stat
+          label="Win rate"
+          value={winRate !== null ? `${winRate}%` : '—'}
+          sub={settledBets.length > 0 ? `${totalWon} of ${settledBets.length} settled` : 'Nothing settled yet'}
+        />
+        <Stat
+          label="Predictions"
+          value={String(totalBets)}
+          sub={pending.length > 0 ? `${pending.length} open` : undefined}
+        />
+      </Card>
 
-      <div>
-        <h2 className="text-lg font-semibold mb-3">My Bets</h2>
+      <section className="space-y-3">
+        <h2 className="text-base font-semibold">Positions</h2>
         {(bets ?? []).length === 0 ? (
-          <p className="text-slate text-sm">No bets placed yet. <a href="/" className="text-amber underline">Browse matches</a></p>
+          <Card className="px-5 py-10 text-center text-sm text-muted-foreground">
+            No predictions yet. <Link href="/" className="font-medium text-foreground underline underline-offset-4">Browse markets</Link>
+          </Card>
         ) : (
-          <div className="space-y-2">
-            {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-            {(bets ?? []).map((bet: any) => {
-                const expectedPayout = bet.status === 'pending' ? estimateMap.get(bet.id) ?? null : null
-                return (
-                  <div key={bet.id} className="bg-table border border-rail rounded-lg p-4 flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-white">
-                        {bet.markets?.matches?.team_a} vs {bet.markets?.matches?.team_b}
-                      </p>
-                      <p className="text-xs text-slate">
-                        {bet.bet_options?.label} · {bet.markets?.market_type === 'custom' && bet.markets?.title ? bet.markets.title : bet.markets?.market_type?.replace('_', ' ')}
-                      </p>
-                      <p className="text-xs text-slate mt-0.5">
-                        {format(new Date(bet.placed_at), 'dd MMM, h:mm a')}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm text-white">{formatCredits(Number(bet.amount))} <span className="text-xs text-slate">{bet.odds_at_placement == null ? 'pari-mutuel' : `@ ${Number(bet.odds_at_placement).toFixed(2)}x`}</span></p>
-                      {bet.status === 'pending' && expectedPayout !== null ? (
-                        <div>
-                          <p className="text-xs text-gold font-medium">PENDING</p>
-                          <p className="text-xs text-slate">
-                            Est. return: <span className="text-gold font-semibold">{formatCredits(expectedPayout)}</span>
-                          </p>
-                        </div>
-                      ) : (
-                        <p className={`text-sm font-semibold ${BET_STATUS_COLORS[bet.status] ?? 'text-slate'}`}>
-                          {bet.status === 'won' ? formatCreditsSigned(Number(bet.payout)) : bet.status.toUpperCase()}
+          <Card className="overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="pl-5">Market</TableHead>
+                  <TableHead className="text-right">Stake</TableHead>
+                  <TableHead className="hidden text-right sm:table-cell">Odds</TableHead>
+                  <TableHead className="pr-5 text-right">Result</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                {(bets ?? []).map((bet: any) => {
+                  const expectedPayout = bet.status === 'pending' ? estimateMap.get(bet.id) ?? null : null
+                  const marketName = bet.markets?.market_type === 'custom' && bet.markets?.title
+                    ? bet.markets.title
+                    : sentenceCase(bet.markets?.market_type)
+                  return (
+                    <TableRow key={bet.id}>
+                      <TableCell className="pl-5">
+                        <p className="font-medium">{bet.bet_options?.label}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {marketName} · {bet.markets?.matches?.team_a} vs {bet.markets?.matches?.team_b}
                         </p>
-                      )}
-                    </div>
-                  </div>
-                )
-              })}
-          </div>
+                        <p className="text-xs text-muted-foreground tabular-nums">{format(new Date(bet.placed_at), 'd MMM, h:mm a')}</p>
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">{formatCredits(Number(bet.amount))}</TableCell>
+                      <TableCell className="hidden text-right text-muted-foreground tabular-nums sm:table-cell">
+                        {bet.odds_at_placement == null ? 'Pool' : `${Number(bet.odds_at_placement).toFixed(2)}x`}
+                      </TableCell>
+                      <TableCell className="pr-5 text-right">
+                        {bet.status === 'pending' ? (
+                          <div className="flex flex-col items-end gap-0.5">
+                            <Badge variant="warning">Open</Badge>
+                            {expectedPayout !== null && (
+                              <span className="text-xs text-muted-foreground tabular-nums">Est. {formatCredits(expectedPayout)}</span>
+                            )}
+                          </div>
+                        ) : bet.status === 'won' ? (
+                          <span className="font-semibold text-primary tabular-nums">{formatCreditsSigned(Number(bet.payout))}</span>
+                        ) : (
+                          <Badge variant={bet.status === 'lost' ? 'destructive' : 'secondary'}>{sentenceCase(bet.status)}</Badge>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+          </Card>
         )}
-      </div>
+      </section>
 
-      <div>
-        <h2 className="text-lg font-semibold mb-3">Transaction History</h2>
+      <section className="space-y-3">
+        <h2 className="text-base font-semibold">Activity</h2>
         {(transactions ?? []).length === 0 ? (
-          <p className="text-slate text-sm">No transactions yet.</p>
+          <Card className="px-5 py-10 text-center text-sm text-muted-foreground">No transactions yet.</Card>
         ) : (
-          <div className="space-y-2">
+          <Card className="divide-y">
             {(transactions ?? []).map((tx: { id: string; type: string; amount: number; description: string | null; created_at: string }) => (
-              <div key={tx.id} className="flex items-center justify-between py-2 border-b border-rail">
-                <div>
-                  <p className="text-sm text-slate">{tx.description ?? tx.type}</p>
-                  <p className="text-xs text-slate">{format(new Date(tx.created_at), 'dd MMM yyyy, h:mm a')}</p>
+              <div key={tx.id} className="flex items-center justify-between gap-4 px-5 py-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm">{tx.description ?? sentenceCase(tx.type)}</p>
+                  <p className="text-xs text-muted-foreground tabular-nums">{format(new Date(tx.created_at), 'd MMM yyyy, h:mm a')}</p>
                 </div>
-                <p className={`text-sm font-semibold ${TX_COLORS[tx.type] ?? 'text-slate'}`}>
+                <p className={`shrink-0 text-sm font-medium tabular-nums ${TX_COLORS[tx.type] ?? 'text-foreground'}`}>
                   {formatCreditsSigned(Number(tx.amount))}
                 </p>
               </div>
             ))}
-          </div>
+          </Card>
         )}
-      </div>
+      </section>
+    </div>
+  )
+}
+
+function Stat({
+  label, value, sub, tone, className,
+}: { label: string; value: string; sub?: string; tone?: 'up' | 'down'; className?: string }) {
+  return (
+    <div className={`bg-card p-5 ${className ?? ''}`}>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className={`mt-1 text-xl font-semibold tabular-nums ${tone === 'up' ? 'text-primary' : tone === 'down' ? 'text-destructive' : 'text-foreground'}`}>
+        {value}
+      </p>
+      {sub && <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>}
     </div>
   )
 }

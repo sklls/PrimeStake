@@ -135,22 +135,22 @@ export default function TeamBuilder({
   return (
     <div className="space-y-4">
       {/* ── Sticky budget header ─────────────────────────────── */}
-      <div className="sticky top-0 z-10 bg-baize border border-rail rounded-xl p-4 space-y-2">
+      <div className="sticky top-[4.5rem] z-10 bg-background/95 backdrop-blur border border-border rounded-xl p-4 space-y-2 shadow-card">
         <div className="flex items-center justify-between text-sm">
-          <span className={overBudget ? 'text-crimson-light font-semibold' : 'text-white font-semibold'}>
+          <span className={overBudget ? 'text-destructive font-semibold' : 'text-foreground font-semibold'}>
             {cost} / {CREDIT_BUDGET} squad credits
           </span>
-          <span className={selected.length === SQUAD_SIZE ? 'text-amber font-semibold' : 'text-slate'}>
+          <span className={selected.length === SQUAD_SIZE ? 'text-primary font-semibold' : 'text-muted-foreground'}>
             {selected.length}/{SQUAD_SIZE} picked
           </span>
         </div>
-        <div className="h-2 bg-table rounded-full overflow-hidden">
+        <div className="h-1.5 bg-muted rounded-full overflow-hidden">
           <div
-            className={`h-full transition-all ${overBudget ? 'bg-crimson' : 'bg-amber'}`}
+            className={`h-full transition-all ${overBudget ? 'bg-destructive' : 'bg-primary'}`}
             style={{ width: `${barPct}%` }}
           />
         </div>
-        <p className={`text-xs ${overBudget ? 'text-crimson-light' : 'text-slate'}`}>
+        <p className={`text-xs ${overBudget ? 'text-destructive' : 'text-muted-foreground'}`}>
           {overBudget ? `Over budget by ${Math.abs(remaining)}` : `${remaining} squad credits left`}
         </p>
       </div>
@@ -161,10 +161,10 @@ export default function TeamBuilder({
           const squad = players.filter(p => p.team_id === team.id)
           const count = perTeam[team.id] ?? 0
           return (
-            <div key={team.id} className="bg-table border border-rail rounded-xl overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-rail">
-                <h3 className="font-bold text-white">{team.name}</h3>
-                <span className={`text-xs font-medium ${count >= MAX_PER_TEAM ? 'text-amber' : 'text-slate'}`}>
+            <div key={team.id} className="bg-card border border-border rounded-xl shadow-card overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+                <h3 className="font-semibold text-foreground">{team.name}</h3>
+                <span className={`text-xs font-medium ${count >= MAX_PER_TEAM ? 'text-primary' : 'text-muted-foreground'}`}>
                   {count}/{MAX_PER_TEAM}
                 </span>
               </div>
@@ -178,19 +178,19 @@ export default function TeamBuilder({
                         type="button"
                         onClick={() => toggle(p)}
                         disabled={!!blocked}
-                        className={`w-full text-left px-4 py-3 min-h-[44px] border-b border-rail last:border-b-0 flex items-center justify-between gap-3 transition-colors ${
-                          on ? 'border-l-2 border-l-amber bg-amber/10'
+                        className={`w-full text-left px-4 py-3 min-h-[44px] border-b border-border last:border-b-0 flex items-center justify-between gap-3 transition-colors ${
+                          on ? 'border-l-2 border-l-primary bg-primary/10'
                              : blocked ? 'opacity-50 cursor-not-allowed'
-                             : 'hover:bg-raised'
+                             : 'hover:bg-muted'
                         }`}
                       >
                         <span className="min-w-0">
-                          <span className="block text-sm text-white truncate">{p.name}</span>
-                          <span className="block text-xs text-slate">{p.role}</span>
+                          <span className="block text-sm text-foreground truncate">{p.name}</span>
+                          <span className="block text-xs text-muted-foreground">{p.role}</span>
                         </span>
                         <span className="text-right shrink-0">
-                          <span className="block text-sm font-semibold text-gold">{Number(p.credits)}</span>
-                          {blocked && <span className="block text-[10px] text-slate">{blocked}</span>}
+                          <span className="block text-sm font-semibold tabular-nums text-foreground">{Number(p.credits)}</span>
+                          {blocked && <span className="block text-[10px] text-muted-foreground">{blocked}</span>}
                         </span>
                       </button>
                     </li>
@@ -204,14 +204,14 @@ export default function TeamBuilder({
 
       {/* ── Captain / vice-captain ───────────────────────────── */}
       {selected.length === SQUAD_SIZE && (
-        <div className="bg-table border border-rail rounded-xl p-4 space-y-4">
+        <div className="bg-card border border-border rounded-xl shadow-card p-4 space-y-4">
           {([
             { label: 'Captain', hint: '2× points',   value: captainId, pick: pickCaptain, other: viceId },
             { label: 'Vice-captain', hint: '1.5× points', value: viceId, pick: pickVice, other: captainId },
           ] as const).map(row => (
             <div key={row.label}>
-              <p className="text-xs text-slate mb-2">
-                {row.label} <span className="text-gold">{row.hint}</span>
+              <p className="text-xs text-muted-foreground mb-2">
+                <span className="font-medium text-foreground">{row.label}</span> · {row.hint}
               </p>
               <div className="flex flex-wrap gap-2">
                 {selected.map(id => {
@@ -226,9 +226,9 @@ export default function TeamBuilder({
                       onClick={() => row.pick(id)}
                       disabled={taken}
                       className={`px-3 py-2 min-h-[44px] rounded-lg text-xs border transition-colors ${
-                        on ? 'border-amber bg-amber/10 text-white'
-                           : taken ? 'border-rail text-slate opacity-50 cursor-not-allowed'
-                           : 'border-rail text-slate hover:bg-raised'
+                        on ? 'border-primary bg-primary/10 text-foreground'
+                           : taken ? 'border-border text-muted-foreground opacity-50 cursor-not-allowed'
+                           : 'border-border text-muted-foreground hover:bg-muted'
                       }`}
                     >
                       {p.name}
@@ -243,46 +243,46 @@ export default function TeamBuilder({
 
       {/* ── Outstanding rules ────────────────────────────────── */}
       {errors.length > 0 && (
-        <ul className="bg-table border border-rail rounded-xl p-4 space-y-1">
+        <ul className="bg-card border border-border rounded-xl shadow-card p-4 space-y-1">
           {errors.map(e => (
-            <li key={e.code} className="text-xs text-slate flex gap-2">
-              <span className="text-crimson-light">•</span>{e.message}
+            <li key={e.code} className="text-xs text-muted-foreground flex gap-2">
+              <span className="text-destructive">•</span>{e.message}
             </li>
           ))}
         </ul>
       )}
 
       {serverErrors.length > 0 && (
-        <ul className="bg-table border border-crimson rounded-xl p-4 space-y-1">
+        <ul className="bg-card border border-destructive rounded-xl p-4 space-y-1">
           {serverErrors.map((m, i) => (
-            <li key={i} className="text-xs text-crimson-light">{m}</li>
+            <li key={i} className="text-xs text-destructive">{m}</li>
           ))}
         </ul>
       )}
 
       {/* ── Submit ───────────────────────────────────────────── */}
-      <div className="bg-table border border-rail rounded-xl p-4 space-y-3">
+      <div className="bg-card border border-border rounded-xl shadow-card p-4 space-y-3">
         <div className="flex items-center justify-between text-sm">
-          <span className="text-slate">Entry fee</span>
-          <span className="font-semibold text-white">{formatCredits(entryFee)}</span>
+          <span className="text-muted-foreground">Entry fee</span>
+          <span className="font-semibold text-foreground">{formatCredits(entryFee)}</span>
         </div>
         {balance !== null && (
           <div className="flex items-center justify-between text-sm">
-            <span className="text-slate">Your balance</span>
-            <span className={`font-semibold ${needsFunds ? 'text-crimson-light' : 'text-white'}`}>
+            <span className="text-muted-foreground">Your balance</span>
+            <span className={`font-semibold ${needsFunds ? 'text-destructive' : 'text-foreground'}`}>
               {formatCredits(balance)}
             </span>
           </div>
         )}
 
-        {flash && <p className="text-sm text-amber font-medium">{flash}</p>}
+        {flash && <p className="text-sm text-primary font-medium">{flash}</p>}
 
         <button
           type="button"
           onClick={submit}
           disabled={!canSubmit}
           className={`w-full min-h-[44px] rounded-lg font-semibold transition-colors ${
-            canSubmit ? 'bg-amber hover:bg-amber-deep text-white' : 'bg-rail text-slate cursor-not-allowed'
+            canSubmit ? 'bg-primary hover:bg-primary/90 text-primary-foreground' : 'bg-muted text-muted-foreground cursor-not-allowed'
           }`}
         >
           {saving ? 'Saving…'
@@ -292,7 +292,7 @@ export default function TeamBuilder({
         </button>
 
         {entered && (
-          <p className="text-xs text-slate text-center">
+          <p className="text-xs text-muted-foreground text-center">
             Editing is free until the contest locks.
           </p>
         )}

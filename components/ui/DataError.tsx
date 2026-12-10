@@ -11,9 +11,9 @@
  */
 export default function DataError({ what }: { what: string }) {
   return (
-    <div className="bg-table border border-crimson/40 rounded-xl p-6 text-center space-y-1">
-      <p className="text-sm text-crimson-light font-medium">Couldn&apos;t load {what}.</p>
-      <p className="text-xs text-slate">
+    <div className="bg-card border border-destructive/40 rounded-xl p-6 text-center space-y-1">
+      <p className="text-sm text-destructive font-medium">Couldn&apos;t load {what}.</p>
+      <p className="text-xs text-muted-foreground">
         Something went wrong on our side, not yours. Try again in a moment.
       </p>
     </div>

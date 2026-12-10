@@ -1,9 +1,11 @@
 import Link from 'next/link'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
-import { format } from 'date-fns'
 import { notFound } from 'next/navigation'
 import { SPORTS, SportType, hasFantasy } from '@/lib/sports'
 import AdBanner from '@/components/ui/AdBanner'
+import SportIcon from '@/components/ui/SportIcon'
+import { LiveDot } from '@/components/ui/live-dot'
+import MatchCard, { type CardMarket } from '@/components/markets/MatchCard'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,7 +17,7 @@ type Match = {
   venue: string | null
   status: string
   sport: SportType
-  markets: { id: string; market_type: string; status: string }[]
+  markets: CardMarket[]
   /** One row, or an array of one, depending on how the embed is resolved. */
   match_scores?: ScoreEmbed | ScoreEmbed[] | null
 }
@@ -27,62 +29,6 @@ function scoreOf(m: Match) {
   return row?.state ?? null
 }
 
-function StatusBadge({ status }: { status: string }) {
-  const colors: Record<string, string> = {
-    live:      'bg-crimson animate-pulse',
-    upcoming:  'bg-royal',
-    completed: 'bg-rail text-slate',
-    cancelled: 'bg-gold',
-  }
-  return (
-    <span className={`text-xs px-2 py-0.5 rounded-full text-white font-medium ${colors[status] ?? 'bg-rail'}`}>
-      {status.toUpperCase()}
-    </span>
-  )
-}
-
-function MatchCard({ match }: { match: Match }) {
-  const openMarkets = match.markets?.filter(m => m.status === 'open').length ?? 0
-  const live = scoreOf(match)
-  return (
-    <Link href={`/sports/${match.sport}/${match.id}`}>
-      <div className="bg-table hover:bg-raised border border-rail hover:border-amber/50 rounded-xl p-5 transition-all cursor-pointer">
-        <div className="flex items-center justify-between mb-3">
-          <StatusBadge status={match.status} />
-          <span className="text-xs text-slate">
-            {format(new Date(match.match_date), 'dd MMM, h:mm a')}
-          </span>
-        </div>
-        <div className="flex items-center justify-between">
-          <div className="text-center flex-1">
-            <p className="font-bold text-lg">{match.team_a}</p>
-            {live?.score && <p className="text-2xl font-bold text-white tabular-nums">{live.score.a || '–'}</p>}
-          </div>
-          <div className="text-slate font-bold text-sm px-4">VS</div>
-          <div className="text-center flex-1">
-            <p className="font-bold text-lg">{match.team_b}</p>
-            {live?.score && <p className="text-2xl font-bold text-white tabular-nums">{live.score.b || '–'}</p>}
-          </div>
-        </div>
-        {live && (
-          <p className="text-xs text-center mt-1 text-gold">{live.result ?? live.status}</p>
-        )}
-        {match.venue && (
-          <p className="text-xs text-slate text-center mt-2">{match.venue}</p>
-        )}
-        <div className="mt-3 pt-3 border-t border-rail flex items-center justify-between">
-          <span className="text-xs text-slate">
-            {openMarkets > 0
-              ? <span className="text-amber">{openMarkets} market{openMarkets > 1 ? 's' : ''} open</span>
-              : 'No open markets'}
-          </span>
-          <span className="text-xs text-amber font-medium">View →</span>
-        </div>
-      </div>
-    </Link>
-  )
-}
-
 export default async function SportBettingPage({ params }: { params: { sport: string } }) {
   const sport = params.sport as SportType
   if (!SPORTS[sport]) notFound()
@@ -90,7 +36,7 @@ export default async function SportBettingPage({ params }: { params: { sport: st
   const supabase = createServerSupabaseClient()
   const { data: matches } = await supabase
     .from('matches')
-    .select('*, markets(id, market_type, status)')
+    .select('*, markets(id, market_type, status, title, bet_options(id, label, total_amount_bet, seed_amount))')
     .eq('sport', sport)
     .order('match_date', { ascending: true })
 
@@ -112,54 +58,49 @@ export default async function SportBettingPage({ params }: { params: { sport: st
 
   // Fantasy sports get a mode chooser above this page; the rest come from home.
   const backHref  = hasFantasy(sport) ? `/sports/${sport}` : '/'
-  const backLabel = hasFantasy(sport) ? `← ${SPORTS[sport].label}` : '← Sports'
+  const backLabel = hasFantasy(sport) ? `← ${SPORTS[sport].label}` : '← Markets'
+
+  const card = (m: Match) => <MatchCard key={m.id} match={m} score={scoreOf(m)} showSport={false} />
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center gap-3">
-        <Link href={backHref} className="text-slate hover:text-white text-sm transition-colors">{backLabel}</Link>
-        <span className="text-rail">/</span>
-        <h1 className="text-2xl font-bold text-white">
-          {SPORTS[sport].emoji} {SPORTS[sport].label} Betting
+      <div className="space-y-3">
+        <Link href={backHref} className="text-sm text-muted-foreground transition-colors hover:text-foreground">{backLabel}</Link>
+        <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight">
+          <SportIcon sport={sport} className="h-6 w-6 text-muted-foreground" />
+          {SPORTS[sport].label}
         </h1>
       </div>
 
       {live.length > 0 && (
-        <section>
-          <h2 className="text-lg font-semibold text-crimson-light mb-3">Live Now</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {live.map((m: Match) => <MatchCard key={m.id} match={m} />)}
-          </div>
+        <section className="space-y-3">
+          <h2 className="flex items-center gap-2 text-base font-semibold"><LiveDot /> Live now</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{live.map(card)}</div>
         </section>
       )}
 
       <AdBanner />
 
       {upcoming.length > 0 && (
-        <section>
-          <h2 className="text-lg font-semibold text-amber mb-3">Upcoming</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {upcoming.map((m: Match) => <MatchCard key={m.id} match={m} />)}
-          </div>
+        <section className="space-y-3">
+          <h2 className="text-base font-semibold">Upcoming</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{upcoming.map(card)}</div>
         </section>
       )}
 
       <AdBanner />
 
       {completed.length > 0 && (
-        <section>
-          <h2 className="text-lg font-semibold text-slate mb-3">Completed</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {completed.map((m: Match) => <MatchCard key={m.id} match={m} />)}
-          </div>
+        <section className="space-y-3">
+          <h2 className="text-base font-semibold text-muted-foreground">Completed</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{completed.map(card)}</div>
         </section>
       )}
 
       {(matches ?? []).length === 0 && (
-        <div className="text-center py-20 text-slate">
-          <p className="text-4xl mb-3">{SPORTS[sport].emoji}</p>
-          <p>No {SPORTS[sport].label} matches scheduled yet.</p>
-        </div>
+        <p className="rounded-xl border border-dashed px-5 py-16 text-center text-sm text-muted-foreground">
+          No {SPORTS[sport].label.toLowerCase()} matches scheduled yet.
+        </p>
       )}
     </div>
   )

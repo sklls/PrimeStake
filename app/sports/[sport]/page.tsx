@@ -2,25 +2,30 @@ import Link from 'next/link'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { notFound, redirect } from 'next/navigation'
 import { SPORTS, SportType, hasFantasy } from '@/lib/sports'
+import { ArrowRight, BarChart3, Users, type LucideIcon } from 'lucide-react'
+import SportIcon from '@/components/ui/SportIcon'
 
 export const dynamic = 'force-dynamic'
 
 function ModeCard({
-  href, emoji, title, subtitle, meta,
+  href, icon: Icon, title, subtitle, meta,
 }: {
-  href: string; emoji: string; title: string; subtitle: string; meta: string
+  href: string; icon: LucideIcon; title: string; subtitle: string; meta: string
 }) {
   return (
-    <Link href={href}>
-      <div className="bg-table hover:bg-raised border border-rail hover:border-amber/50 rounded-xl p-6 sm:p-8 transition-all cursor-pointer h-full flex flex-col">
-        <p className="text-4xl mb-3">{emoji}</p>
-        <h2 className="text-xl font-bold text-white mb-1">{title}</h2>
-        <p className="text-sm text-slate flex-1">{subtitle}</p>
-        <div className="mt-4 pt-4 border-t border-rail flex items-center justify-between">
-          <span className="text-xs text-amber font-medium">{meta}</span>
-          <span className="text-xs text-amber font-medium">Enter →</span>
-        </div>
+    <Link
+      href={href}
+      className="group flex h-full flex-col rounded-xl border bg-card p-5 shadow-card transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <div className="flex items-center justify-between">
+        <span className="grid h-9 w-9 place-items-center rounded-lg bg-muted text-foreground">
+          <Icon className="h-[18px] w-[18px]" />
+        </span>
+        <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
       </div>
+      <h2 className="mt-4 text-base font-semibold">{title}</h2>
+      <p className="mt-1 flex-1 text-sm text-muted-foreground">{subtitle}</p>
+      <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">{meta}</p>
     </Link>
   )
 }
@@ -56,29 +61,29 @@ export default async function SportPage({ params }: { params: { sport: string } 
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center gap-3">
-        <Link href="/" className="text-slate hover:text-white text-sm transition-colors">← Sports</Link>
-        <span className="text-rail">/</span>
-        <h1 className="text-2xl font-bold text-white">
-          {SPORTS[sport].emoji} {SPORTS[sport].label}
+      <div className="space-y-3">
+        <Link href="/" className="text-sm text-muted-foreground transition-colors hover:text-foreground">← Markets</Link>
+        <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight">
+          <SportIcon sport={sport} className="h-6 w-6 text-muted-foreground" />
+          {SPORTS[sport].label}
         </h1>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <ModeCard
           href={`/sports/${sport}/betting`}
-          emoji="🎯"
-          title="Betting"
-          subtitle="Back an outcome. Winners share the pool."
+          icon={BarChart3}
+          title="Prediction markets"
+          subtitle="Back an outcome. Everyone who called it right shares the pool."
           meta={openMarkets > 0
             ? `${openMarkets} market${openMarkets > 1 ? 's' : ''} open`
             : 'No open markets'}
         />
         <ModeCard
           href={`/sports/${sport}/fantasy`}
-          emoji="🏆"
+          icon={Users}
           title="Fantasy"
-          subtitle="Pick 11. Score points. Top ranks win."
+          subtitle="Pick 11 players, score points from the real match, climb the table."
           meta={openContests > 0
             ? `${openContests} contest${openContests > 1 ? 's' : ''} open`
             : 'No contests open'}

@@ -129,7 +129,7 @@ export function CricketConsole({ board, settings, teams, squads, busy, send, cho
 
   return (
     <div className="space-y-2">
-      <p className="text-xs text-slate text-center">
+      <p className="text-xs text-muted-foreground text-center">
         {d.bowler?.name} to {d.striker?.name}
       </p>
       <div className="grid grid-cols-3 gap-2">
@@ -250,7 +250,7 @@ export function FootballConsole({ board, teams, squads, busy, send, choose }: Co
         <div className="grid grid-cols-2 gap-3">
           {SIDES.map(side => (
             <div key={side} className="space-y-2">
-              <p className="text-xs font-semibold text-slate text-center truncate">{teams[side]}</p>
+              <p className="text-xs font-semibold text-muted-foreground text-center truncate">{teams[side]}</p>
               <Pad tone="accent" tall className="w-full" disabled={busy} onClick={() => goal(side)}>Goal</Pad>
               <div className="grid grid-cols-3 gap-1">
                 <Pad tone="warn" disabled={busy} onClick={() => booking('yellow', side)} className="text-xs">Yellow</Pad>
@@ -266,7 +266,7 @@ export function FootballConsole({ board, teams, squads, busy, send, choose }: Co
         <div className="grid grid-cols-2 gap-3">
           {SIDES.map(side => (
             <div key={side} className="space-y-2">
-              <p className="text-xs font-semibold text-slate text-center truncate">{teams[side]}</p>
+              <p className="text-xs font-semibold text-muted-foreground text-center truncate">{teams[side]}</p>
               <Pad tone="accent" className="w-full" disabled={busy} onClick={() => kick(side, true)}>Scored</Pad>
               <Pad className="w-full" disabled={busy} onClick={() => kick(side, false)}>Missed</Pad>
             </div>
@@ -309,7 +309,7 @@ export function BasketballConsole({ board, teams, squads, busy, send, choose }: 
       <div className="grid grid-cols-2 gap-3">
         {SIDES.map(side => (
           <div key={side} className="space-y-2">
-            <p className="text-xs font-semibold text-slate text-center truncate">{teams[side]}</p>
+            <p className="text-xs font-semibold text-muted-foreground text-center truncate">{teams[side]}</p>
             <div className="grid grid-cols-3 gap-1">
               {[1, 2, 3].map(v => (
                 <Pad key={v} tall tone={v === 3 ? 'accent' : 'plain'} disabled={busy} onClick={() => score(side, v)}>+{v}</Pad>
@@ -381,8 +381,8 @@ export function PoolConsole({ board, teams, squads, busy, send, choose }: Consol
 
 function NameToggle({ named, setNamed }: { named: boolean; setNamed: (v: boolean) => void }) {
   return (
-    <label className="flex items-center justify-center gap-2 text-xs text-slate">
-      <input type="checkbox" checked={named} onChange={e => setNamed(e.target.checked)} className="accent-amber w-4 h-4" />
+    <label className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+      <input type="checkbox" checked={named} onChange={e => setNamed(e.target.checked)} className="accent-primary w-4 h-4" />
       Name the player each time
     </label>
   )
