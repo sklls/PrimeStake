@@ -410,9 +410,9 @@ export default function AdminMatchesPage() {
         {matches.map((match) => {
           const sportMarkets = SPORT_MARKETS[match.sport] ?? SPORT_MARKETS.cricket
           return (
-            <div key={match.id} className="bg-card border border-border rounded-xl shadow-card p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
+            <div key={match.id} className="bg-card border border-border rounded-xl shadow-card p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-start sm:items-center justify-between gap-3">
+                <div className="min-w-0">
                   <p className="text-xs text-muted-foreground mb-0.5">{SPORTS[match.sport]?.label}</p>
                   <h2 className="font-bold text-foreground">{match.team_a} vs {match.team_b}</h2>
                   <p className="text-xs text-muted-foreground">
@@ -432,7 +432,7 @@ export default function AdminMatchesPage() {
                     </p>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className={`text-xs px-2 py-0.5 rounded-full ${
                     match.status === 'live'      ? 'bg-destructive text-white' :
                     match.status === 'upcoming'  ? 'bg-info text-white' :
@@ -569,12 +569,12 @@ export default function AdminMatchesPage() {
               {match.markets?.length > 0 && (
                 <div className="space-y-3">
                   {match.markets.map(market => (
-                    <div key={market.id} className="bg-muted border border-border rounded-lg p-4">
+                    <div key={market.id} className="bg-muted border border-border rounded-lg p-3 sm:p-4">
                       <div
-                        className="flex items-center justify-between cursor-pointer select-none"
+                        className="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none"
                         onClick={() => toggleMarketExpand(market.id)}
                       >
-                        <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 flex-1 min-w-[12rem]">
                           <span className="text-muted-foreground text-xs">{expandedMarkets.has(market.id) ? '▾' : '▸'}</span>
                           {editingTitleId === market.id ? (
                             <div className="flex items-center gap-1 flex-1" onClick={e => e.stopPropagation()}>
@@ -597,13 +597,13 @@ export default function AdminMatchesPage() {
                                 onClick={e => { e.stopPropagation(); setEditingTitleId(market.id); setEditingTitleValue(market.title || '') }}
                                 className="text-muted-foreground hover:text-muted-foreground text-xs"
                               ><Pencil className="h-3.5 w-3.5" /></button>
-                              <span className="text-xs text-muted-foreground">
+                              <span className="text-xs text-muted-foreground whitespace-nowrap">
                                 {market.bet_options?.length ?? 0} options · {formatCredits((market.bet_options ?? []).reduce((s, o) => s + Number(o.total_amount_bet), 0))} staked
                               </span>
                             </>
                           )}
                         </div>
-                        <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
+                        <div className="flex items-center gap-2 ml-auto" onClick={e => e.stopPropagation()}>
                           {market.status !== 'settled' && (
                             <button
                               onClick={() => toggleMarket(market.id, market.status)}

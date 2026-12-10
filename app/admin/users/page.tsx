@@ -245,7 +245,7 @@ export default function AdminUsersPage() {
       {/* Users table */}
       <div className="bg-card border border-border rounded-xl shadow-card overflow-hidden">
         <table className="w-full text-sm">
-          <thead>
+          <thead className="hidden sm:table-header-group">
             <tr className="border-b border-border text-muted-foreground text-xs">
               <th className="text-left px-4 py-3">User</th>
               <th className="text-right px-4 py-3">Balance</th>
@@ -254,23 +254,23 @@ export default function AdminUsersPage() {
           </thead>
           <tbody>
             {users.map((u) => (
-              <tr key={u.id} className="border-b border-border/50">
-                <td className="px-4 py-3">
+              <tr key={u.id} className="border-b border-border/50 flex flex-wrap items-start sm:table-row">
+                <td className="px-4 pt-3 pb-1 sm:py-3 flex-1 min-w-0 sm:table-cell">
                   <p className="font-medium text-foreground">{u.display_name}</p>
                   <p className={`text-xs capitalize ${u.role === 'umpire' ? 'text-warning' : 'text-muted-foreground'}`}>
                     {u.role === 'umpire' ? 'referee' : u.role}
                     {isPending(u) && <span className="ml-2 normal-case text-warning">· awaiting approval</span>}
                   </p>
                 </td>
-                <td className="px-4 py-3 text-right font-semibold text-success">
+                <td className="px-4 pt-3 pb-1 sm:py-3 text-right font-semibold text-success whitespace-nowrap sm:table-cell">
                   {formatCredits(Number(u.wallet_balance))}
                 </td>
-                <td className="px-4 py-3 text-right">
-                  <div className="flex items-center justify-end gap-2">
+                <td className="px-4 pt-1 pb-3 sm:py-3 w-full sm:w-auto sm:text-right sm:table-cell">
+                  <div className="flex flex-wrap items-center sm:justify-end gap-2">
                     {u.role === 'user' && (
                       <button
                         onClick={() => handleApproval(u)}
-                        className={`px-3 py-1 rounded text-xs font-medium ${
+                        className={`px-3 py-1.5 sm:py-1 rounded text-xs font-medium ${
                           u.approved
                             ? 'bg-muted hover:bg-accent text-muted-foreground'
                             : 'bg-success hover:bg-success/90 text-white'
@@ -281,14 +281,14 @@ export default function AdminUsersPage() {
                     )}
                     <button
                       onClick={() => { setSelected(u); setAmount(''); setDescription('') }}
-                      className="px-3 py-1 bg-info hover:bg-info/90 text-white rounded text-xs font-medium"
+                      className="px-3 py-1.5 sm:py-1 bg-info hover:bg-info/90 text-white rounded text-xs font-medium"
                     >
                       Top Up
                     </button>
                     {u.role !== 'admin' && (
                       <button
                         onClick={() => handleRole(u)}
-                        className={`px-3 py-1 rounded text-xs font-medium ${
+                        className={`px-3 py-1.5 sm:py-1 rounded text-xs font-medium ${
                           u.role === 'umpire'
                             ? 'bg-warning/20 hover:bg-warning/30 text-warning'
                             : 'bg-muted hover:bg-accent text-muted-foreground'
@@ -299,13 +299,13 @@ export default function AdminUsersPage() {
                     )}
                     <button
                       onClick={() => handlePasswordReset(u)}
-                      className="px-3 py-1 bg-primary/20 hover:bg-primary/40 text-primary rounded text-xs font-medium"
+                      className="px-3 py-1.5 sm:py-1 bg-primary/20 hover:bg-primary/40 text-primary rounded text-xs font-medium"
                     >
                       Password
                     </button>
                     <button
                       onClick={() => handleReset(u)}
-                      className="px-3 py-1 bg-destructive/20 hover:bg-destructive/40 text-destructive rounded text-xs font-medium"
+                      className="px-3 py-1.5 sm:py-1 bg-destructive/20 hover:bg-destructive/40 text-destructive rounded text-xs font-medium"
                     >
                       Reset
                     </button>
