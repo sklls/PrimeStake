@@ -21,7 +21,7 @@ const StatSchema = z.object({
 
 const BodySchema = z.object({
   match_id: z.string().uuid(),
-  stats:    z.array(StatSchema).min(1),
+  stats:    z.array(StatSchema).min(1).max(200),
 })
 
 async function verifyAdmin() {

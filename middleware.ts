@@ -2,7 +2,24 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
+const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+
+function sameHost(origin: string, host: string | null) {
+  try { return !!host && new URL(origin).host === host } catch { return false }
+}
+
 export async function middleware(request: NextRequest) {
+  // API writes must come from this site. The session cookie is SameSite=Lax,
+  // which already stops most cross-site posts; this also refuses any browser
+  // request whose Origin names another site.
+  if (request.nextUrl.pathname.startsWith('/api/')) {
+    const origin = request.headers.get('origin')
+    if (UNSAFE_METHODS.has(request.method) && origin && !sameHost(origin, request.headers.get('host'))) {
+      return NextResponse.json({ error: 'Cross-site request refused' }, { status: 403 })
+    }
+    return NextResponse.next()
+  }
+
   const response = NextResponse.next({
     request: { headers: request.headers },
   })
@@ -77,5 +94,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/admin/:path*', '/umpire/:path*', '/login'],
+  matcher: ['/dashboard/:path*', '/admin/:path*', '/umpire/:path*', '/login', '/api/:path*'],
 }
