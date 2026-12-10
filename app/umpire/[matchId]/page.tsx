@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { use, useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react'
 import { TapQueue } from '@/lib/tap-queue'
 import Link from 'next/link'
 import { format } from 'date-fns'
@@ -52,8 +52,8 @@ function useOnline() {
   return online
 }
 
-export default function UmpireMatchPage({ params }: { params: { matchId: string } }) {
-  const id = params.matchId
+export default function UmpireMatchPage({ params }: { params: Promise<{ matchId: string }> }) {
+  const id = use(params).matchId
   const [data, setData] = useState<Payload | null>(null)
   const [loadError, setLoadError] = useState('')
   const [error, setError] = useState('')

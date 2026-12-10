@@ -1,15 +1,16 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase-server'
 
-export async function GET(_req: Request, { params }: { params: { marketId: string } }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ marketId: string }> }) {
+  const { marketId } = await params
   const supabase = createAdminClient()
 
   const [{ data: market }, { data: bets }] = await Promise.all([
-    supabase.from('markets').select('created_at').eq('id', params.marketId).single(),
+    supabase.from('markets').select('created_at').eq('id', marketId).single(),
     supabase
       .from('bets')
       .select('bet_option_id, placed_at, profiles(display_name)')
-      .eq('market_id', params.marketId)
+      .eq('market_id', marketId)
       .order('placed_at', { ascending: true }),
   ])
 

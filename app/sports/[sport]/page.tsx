@@ -30,14 +30,14 @@ function ModeCard({
   )
 }
 
-export default async function SportPage({ params }: { params: { sport: string } }) {
-  const sport = params.sport as SportType
+export default async function SportPage({ params }: { params: Promise<{ sport: string }> }) {
+  const sport = (await params).sport as SportType
   if (!SPORTS[sport]) notFound()
 
   // The other four sports have nothing to choose between.
   if (!hasFantasy(sport)) redirect(`/sports/${sport}/betting`)
 
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
 
   const { data: matches } = await supabase
     .from('matches')

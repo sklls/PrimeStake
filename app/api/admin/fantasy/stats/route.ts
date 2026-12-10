@@ -25,7 +25,7 @@ const BodySchema = z.object({
 })
 
 async function verifyAdmin() {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
   const { data: profile } = await supabase

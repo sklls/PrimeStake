@@ -13,7 +13,7 @@ const EntrySchema = z.object({
 
 // POST /api/fantasy/entry — join a contest, or replace an existing lineup.
 export async function POST(request: Request) {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Sign in to enter a contest' }, { status: 401 })
 
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
 
 // GET /api/fantasy/entry?contestId=<uuid> — the caller's own entry, with its XI.
 export async function GET(request: Request) {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ entry: null })
 

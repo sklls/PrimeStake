@@ -10,7 +10,7 @@ export interface Staff { id: string; role: StaffRole; name: string }
 
 /** The signed-in referee or admin, or null for anyone else. */
 export async function getStaff(): Promise<Staff | null> {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
   const { data: profile } = await supabase

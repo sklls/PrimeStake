@@ -6,7 +6,7 @@ import { distributePrizes, MIN_ENTRANTS, type RankedEntry } from '@/lib/fantasy/
 const SettleSchema = z.object({ contest_id: z.string().uuid() })
 
 async function verifyAdmin() {
-  const supabase = createServerSupabaseClient()
+  const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
   const { data: profile } = await supabase
